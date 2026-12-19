@@ -1,0 +1,2871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Flat 006 — Ultrarealistic 3D Indian Devotional Interior</title>
+<meta name="description" content="Interactive 3D architectural model & photorealistic V-Ray renders of Flat 006 (3 BHK + 3 Balconies) designed in a serene Indian devotional luxury theme." />
+<meta property="og:title" content="Flat 006 — Interactive 3D Indian Devotional Interior" />
+<meta property="og:description" content="Explore every room in live 360° 3D, switch between Morning Sun, Golden Hour & Evening Sandhya Aarti lighting, and browse all 6 photorealistic interior renders." />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="https://rajan321singh-creator.github.io/flat006-3d-indian-interior/renders/01-3d-cutaway.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23b57927'/%3E%3Cpath d='M16 5L6 12v15h20V12L16 5z' fill='none' stroke='%23fff8eb' stroke-width='2.5'/%3E%3C/svg%3E" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    user-select: none; -webkit-user-select: none; touch-action: none;
+    background: #141210;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    font-size: 12px; color: #f6efe4; -webkit-font-smoothing: antialiased;
+  }
+  #glCanvas {
+    position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; cursor: grab;
+  }
+  #glCanvas:active { cursor: grabbing; }
+  #pinsLayer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .hud-glass {
+    background: rgba(20, 17, 14, 0.76);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(218, 178, 108, 0.26);
+    color: #f6efe4; box-shadow: 0 8px 30px rgba(0,0,0,0.38);
+  }
+  .hud-btn {
+    cursor: pointer; border: 1px solid rgba(218, 178, 108, 0.20);
+    color: #e7dcc8; background: rgba(34, 28, 22, 0.60);
+    padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 500;
+    white-space: nowrap; transition: all 0.18s ease; font-family: inherit;
+  }
+  .hud-btn:hover {
+    background: rgba(196, 146, 68, 0.28); border-color: rgba(235, 194, 118, 0.58); color: #fff8ec;
+  }
+  .hud-btn.active {
+    background: linear-gradient(135deg, #c98f3b, #9a651e);
+    border-color: #f3d28c; color: #fffaf0; box-shadow: 0 0 14px rgba(218, 160, 68, 0.42);
+  }
+  .hud-btn.accent {
+    background: linear-gradient(135deg, rgba(212,152,63,0.35), rgba(146,92,24,0.45));
+    border-color: rgba(243, 210, 140, 0.65); color: #fff7e6;
+  }
+  .hud-btn.accent:hover {
+    background: linear-gradient(135deg, #d4983f, #9a651e); color: #fff;
+  }
+
+  /* Top-Left Header */
+  .top-left {
+    position: fixed; top: 12px; left: 12px; z-index: 20;
+    display: flex; flex-direction: column; gap: 8px;
+    max-width: min(420px, calc(100vw - 165px));
+  }
+  .brand-card {
+    border-radius: 12px; padding: 9px 13px; display: flex; align-items: center; gap: 11px;
+  }
+  .brand-icon {
+    width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg,#d4983f,#7c4a12); border: 1px solid #f5d896;
+  }
+  .brand-text { min-width: 0; }
+  .brand-text h1 {
+    margin: 0; font-size: 13.5px; font-weight: 600; letter-spacing: 0.02em;
+    color: #fdf6e9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #roomSubtitle {
+    font-size: 11px; color: #dbc296; margin-top: 1px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #infoCard {
+    border-radius: 12px; padding: 10px 13px; font-size: 11px; line-height: 1.5; color: #ece0cc;
+  }
+  .info-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px;
+  }
+  #infoTitle { font-weight: 600; color: #f3ce86; }
+  #infoDim {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px;
+    padding: 2px 6px; border-radius: 5px; background: rgba(212,152,63,0.22); color: #f5d896;
+  }
+  #infoDesc { margin: 0; color: #d9ccb8; }
+
+  /* Top-Right Controls */
+  .top-right {
+    position: fixed; top: 12px; right: 12px; z-index: 20;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 7px;
+  }
+  .btn-group {
+    border-radius: 12px; padding: 5px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end;
+  }
+
+  /* Bottom Camera Dock */
+  .bottom-dock-wrap {
+    position: fixed; bottom: 12px; left: 12px; right: 12px; z-index: 20;
+    display: flex; justify-content: center; pointer-events: none;
+  }
+  .bottom-dock {
+    pointer-events: auto; border-radius: 16px; padding: 5px;
+    max-width: 100%; overflow-x: auto; display: flex; align-items: center; gap: 4px;
+    scrollbar-width: none; -ms-overflow-style: none;
+  }
+  .bottom-dock::-webkit-scrollbar { display: none; }
+  .cam-btn { border-radius: 11px; padding: 6px 11px; }
+
+  /* Room Pins */
+  .room-pin {
+    position: fixed; transform: translate(-50%, -50%); pointer-events: auto; cursor: pointer;
+    transition: opacity 0.2s ease, transform 0.18s ease;
+    background: rgba(22, 18, 14, 0.82); backdrop-filter: blur(8px);
+    border: 1px solid rgba(226, 185, 108, 0.50); color: #fbf3e4;
+    padding: 3px 9px; border-radius: 999px; font-size: 11px; line-height: 1.25;
+    white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+  }
+  .room-pin:hover {
+    transform: translate(-50%, -50%) scale(1.06);
+    border-color: #f6d794; background: rgba(168, 112, 34, 0.92);
+  }
+  .room-pin small { color: #e2c083; font-size: 10px; margin-left: 4px; font-variant-numeric: tabular-nums; }
+
+  #walkCrosshair {
+    position: fixed; left: 50%; top: 50%; width: 10px; height: 10px;
+    transform: translate(-50%, -50%); border-radius: 50%;
+    border: 1.5px solid rgba(246, 215, 148, 0.7); pointer-events: none; display: none;
+  }
+  #walkHint {
+    position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%); z-index: 20;
+    border-radius: 999px; padding: 5px 14px; font-size: 11px; color: #f5d896; white-space: nowrap;
+  }
+  .hidden { display: none !important; }
+
+  /* Photorealistic Renders Gallery Modal */
+  #galleryModal {
+    position: fixed; inset: 0; z-index: 50; display: none;
+    align-items: center; justify-content: center; padding: 16px;
+    background: rgba(10, 8, 6, 0.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    touch-action: auto;
+  }
+  #galleryModal.open { display: flex; }
+  .gallery-shell {
+    width: min(1080px, 100%); max-height: 94vh; display: flex; flex-direction: column; gap: 10px;
+    background: rgba(24, 20, 16, 0.94); border: 1px solid rgba(226, 185, 108, 0.35);
+    border-radius: 18px; padding: 14px; box-shadow: 0 24px 70px rgba(0,0,0,0.65);
+  }
+  .gallery-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .gallery-bar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  #gTitle { font-size: 15px; font-weight: 600; color: #fdf5e6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #gDim {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
+    padding: 2px 8px; border-radius: 6px; background: rgba(212,152,63,0.22); color: #f6d794; white-space: nowrap;
+  }
+  .gallery-stage {
+    position: relative; flex: 1; min-height: 220px; max-height: 62vh;
+    display: flex; align-items: center; justify-content: center;
+    background: #0d0b09; border-radius: 12px; overflow: hidden;
+    border: 1px solid rgba(218, 178, 108, 0.16);
+  }
+  #gMainImg {
+    max-width: 100%; max-height: 62vh; object-fit: contain; display: block;
+  }
+  .g-nav {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 38px; height: 38px; border-radius: 50%; cursor: pointer;
+    background: rgba(20, 17, 14, 0.78); border: 1px solid rgba(235, 194, 118, 0.45);
+    color: #fdf5e6; font-size: 18px; display: flex; align-items: center; justify-content: center;
+  }
+  .g-nav:hover { background: #b57927; color: #fff; }
+  #gPrev { left: 10px; }
+  #gNext { right: 10px; }
+  #gCounter {
+    position: absolute; bottom: 10px; right: 12px; font-size: 11px;
+    background: rgba(16,13,10,0.78); padding: 3px 9px; border-radius: 999px;
+    border: 1px solid rgba(218,178,108,0.3); color: #f3ce86;
+  }
+  #gDesc { margin: 0; font-size: 12px; line-height: 1.5; color: #dfd2be; }
+  #gThumbs {
+    display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  #gThumbs::-webkit-scrollbar { display: none; }
+  .g-thumb {
+    flex: 0 0 135px; cursor: pointer; padding: 4px; border-radius: 10px; text-align: left;
+    background: rgba(34, 28, 22, 0.65); border: 1.5px solid rgba(218, 178, 108, 0.18);
+    color: #d9ccb8; transition: all 0.16s ease; font-family: inherit;
+  }
+  .g-thumb img { width: 100%; height: 64px; object-fit: cover; border-radius: 6px; display: block; margin-bottom: 4px; }
+  .g-thumb span { display: block; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .g-thumb.active { border-color: #f3d28c; background: rgba(181, 121, 39, 0.34); color: #fff8ec; }
+
+  @media (max-width: 640px) {
+    #infoCard { display: none; }
+    .top-left { max-width: calc(100vw - 140px); }
+    .hud-btn { padding: 5px 8px; font-size: 10.5px; }
+    .g-thumb { flex: 0 0 108px; }
+    .g-thumb img { height: 52px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="glCanvas"></canvas>
+<div id="pinsLayer"></div>
+<div id="walkCrosshair"></div>
+
+<!-- Top-Left Architectural Header -->
+<div class="top-left">
+  <div class="hud-glass brand-card">
+    <div class="brand-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff9eb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2L4 7v13h16V7l-8-5z"/><path d="M9 20v-7a3 3 0 0 1 6 0v7"/><circle cx="12" cy="8.5" r="1.2" fill="#fff9eb"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <h1>FLAT 006 · 3D Vastu Residence</h1>
+      <div id="roomSubtitle">Isometric Dollhouse · Complete Indian Devotional Interior</div>
+    </div>
+  </div>
+
+  <div id="infoCard" class="hud-glass">
+    <div class="info-head">
+      <span id="infoTitle">Architectural Overview</span>
+      <span id="infoDim">3 BHK + 3 Balconies</span>
+    </div>
+    <p id="infoDesc">Drag to orbit · Scroll or pinch to zoom · Right-drag to pan · Click any room below or open Photorealistic Renders.</p>
+  </div>
+</div>
+
+<!-- Top-Right Controls -->
+<div class="top-right">
+  <div class="hud-glass btn-group">
+    <button id="btnMoodMorning" class="hud-btn active" title="Morning Sunlight">☀ Morning</button>
+    <button id="btnMoodGolden" class="hud-btn" title="Golden Afternoon">🌇 Golden</button>
+    <button id="btnMoodAarti" class="hud-btn" title="Evening Sandhya Aarti">🪔 Aarti</button>
+  </div>
+  <div class="hud-glass btn-group">
+    <button id="btnRenders" class="hud-btn accent" title="View 6 Photorealistic Architectural Renders">📸 Renders (6)</button>
+    <button id="btnCutaway" class="hud-btn active" title="Toggle Cutaway Walls vs Full Ceiling">Cutaway</button>
+    <button id="btnLabels" class="hud-btn active" title="Toggle Room Dimension Labels">Labels</button>
+    <button id="btnExportGLB" class="hud-btn" title="Export 3D Model as Binary glTF (.glb)">⬇ .GLB</button>
+  </div>
+</div>
+
+<!-- Bottom Camera Dock -->
+<div class="bottom-dock-wrap">
+  <div class="hud-glass bottom-dock">
+    <button data-cam="dollhouse" class="cam-btn hud-btn active">Dollhouse</button>
+    <button data-cam="plan" class="cam-btn hud-btn">Top Plan</button>
+    <button data-cam="drawing" class="cam-btn hud-btn">Drawing</button>
+    <button data-cam="mandir" class="cam-btn hud-btn">🪔 Mandir & Dining</button>
+    <button data-cam="kitchen" class="cam-btn hud-btn">Kitchen</button>
+    <button data-cam="master" class="cam-btn hud-btn">Master Bed</button>
+    <button data-cam="westbed" class="cam-btn hud-btn">West Bed</button>
+    <button data-cam="northbed" class="cam-btn hud-btn">North Bed</button>
+    <button data-cam="balcony" class="cam-btn hud-btn">🌿 Tulsi Balcony</button>
+    <button data-cam="walk" class="cam-btn hud-btn">Walk (WASD)</button>
+  </div>
+</div>
+
+<div id="walkHint" class="hud-glass hidden">
+  WASD / Arrow Keys to Walk · Drag to Look Around · Q/E Height
+</div>
+
+<!-- Photorealistic Renders Lightbox Gallery -->
+<div id="galleryModal" role="dialog" aria-modal="true" aria-label="Photorealistic 3D Architectural Renders">
+  <div class="gallery-shell">
+    <div class="gallery-bar">
+      <div class="gallery-bar-left">
+        <span id="gTitle">Full 3D Isometric Cutaway</span>
+        <span id="gDim">FLAT 006 · 3 BHK</span>
+      </div>
+      <button id="gClose" class="hud-btn">✕ Back to 3D</button>
+    </div>
+    <div class="gallery-stage">
+      <button id="gPrev" class="g-nav" aria-label="Previous render">‹</button>
+      <img id="gMainImg" src="renders/01-3d-cutaway.jpg" alt="Flat 006 3D Render" />
+      <button id="gNext" class="g-nav" aria-label="Next render">›</button>
+      <span id="gCounter">1 / 6</span>
+    </div>
+    <p id="gDesc"></p>
+    <div id="gThumbs"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const canvas = document.getElementById('glCanvas');
+  const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+  if (!gl) {
+    document.body.innerHTML = '<div style="padding:2rem;color:#fff;font-family:sans-serif">WebGL2 is required to view the interactive 3D model.</div>';
+    return;
+  }
+
+  // =========================================================================
+  // 1. MATRIX & VECTOR MATH
+  // =========================================================================
+  const M4 = {
+    identity() { const m = new Float32Array(16); m[0]=m[5]=m[10]=m[15]=1; return m; },
+    mul(a, b) {
+      const o = new Float32Array(16);
+      for (let c = 0; c < 4; c++) {
+        const b0=b[c*4], b1=b[c*4+1], b2=b[c*4+2], b3=b[c*4+3];
+        o[c*4]   = a[0]*b0 + a[4]*b1 + a[8]*b2  + a[12]*b3;
+        o[c*4+1] = a[1]*b0 + a[5]*b1 + a[9]*b2  + a[13]*b3;
+        o[c*4+2] = a[2]*b0 + a[6]*b1 + a[10]*b2 + a[14]*b3;
+        o[c*4+3] = a[3]*b0 + a[7]*b1 + a[11]*b2 + a[15]*b3;
+      }
+      return o;
+    },
+    perspective(fovy, aspect, near, far) {
+      const f = 1.0 / Math.tan(fovy * 0.5);
+      const nf = 1 / (near - far);
+      const o = new Float32Array(16);
+      o[0] = f / aspect; o[5] = f; o[10] = (far + near) * nf; o[11] = -1; o[14] = (2 * far * near) * nf;
+      return o;
+    },
+    ortho(l, r, b, t, n, f) {
+      const o = new Float32Array(16);
+      o[0] = 2/(r-l); o[5] = 2/(t-b); o[10] = -2/(f-n); o[15] = 1;
+      o[12] = -(r+l)/(r-l); o[13] = -(t+b)/(t-b); o[14] = -(f+n)/(f-n);
+      return o;
+    },
+    lookAt(eye, ctr, up) {
+      let zx = eye[0]-ctr[0], zy = eye[1]-ctr[1], zz = eye[2]-ctr[2];
+      let len = Math.hypot(zx, zy, zz) || 1; zx/=len; zy/=len; zz/=len;
+      let xx = up[1]*zz - up[2]*zy, xy = up[2]*zx - up[0]*zz, xz = up[0]*zy - up[1]*zx;
+      len = Math.hypot(xx, xy, xz);
+      if (len < 1e-5) { xx = 1; xy = 0; xz = 0; } else { xx/=len; xy/=len; xz/=len; }
+      const yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
+      const o = new Float32Array(16);
+      o[0]=xx; o[1]=yx; o[2]=zx; o[3]=0;
+      o[4]=xy; o[5]=yy; o[6]=zy; o[7]=0;
+      o[8]=xz; o[9]=yz; o[10]=zz; o[11]=0;
+      o[12]=-(xx*eye[0]+xy*eye[1]+xz*eye[2]);
+      o[13]=-(yx*eye[0]+yy*eye[1]+yz*eye[2]);
+      o[14]=-(zx*eye[0]+zy*eye[1]+zz*eye[2]);
+      o[15]=1;
+      return o;
+    },
+    trs(pos, rotY, scl) {
+      const c = Math.cos(rotY||0), s = Math.sin(rotY||0);
+      const sx = scl ? scl[0] : 1, sy = scl ? scl[1] : 1, sz = scl ? scl[2] : 1;
+      const o = new Float32Array(16);
+      o[0]=c*sx; o[2]=-s*sx; o[5]=sy; o[8]=s*sz; o[10]=c*sz; o[15]=1;
+      o[12]=pos[0]; o[13]=pos[1]; o[14]=pos[2];
+      return o;
+    },
+    translate(x, y, z) { const m = M4.identity(); m[12]=x; m[13]=y; m[14]=z; return m; },
+    rotX(a) { const m=M4.identity(), c=Math.cos(a), s=Math.sin(a); m[5]=c; m[6]=s; m[9]=-s; m[10]=c; return m; },
+    rotY(a) { const m=M4.identity(), c=Math.cos(a), s=Math.sin(a); m[0]=c; m[2]=-s; m[8]=s; m[10]=c; return m; },
+    rotZ(a) { const m=M4.identity(), c=Math.cos(a), s=Math.sin(a); m[0]=c; m[1]=s; m[4]=-s; m[5]=c; return m; },
+    scale(x, y, z) { const m=M4.identity(); m[0]=x; m[5]=y; m[10]=z; return m; },
+    project(pt, vp, w, h) {
+      const x = pt[0]*vp[0] + pt[1]*vp[4] + pt[2]*vp[8]  + vp[12];
+      const y = pt[0]*vp[1] + pt[1]*vp[5] + pt[2]*vp[9]  + vp[13];
+      const z = pt[0]*vp[2] + pt[1]*vp[6] + pt[2]*vp[10] + vp[14];
+      const cw = pt[0]*vp[3] + pt[1]*vp[7] + pt[2]*vp[11] + vp[15];
+      if (cw <= 0.1) return null;
+      const nx = x/cw, ny = y/cw, nz = z/cw;
+      if (nz < -1 || nz > 1) return null;
+      return [(nx*0.5+0.5)*w, (0.5-ny*0.5)*h, nz];
+    }
+  };
+
+  // =========================================================================
+  // 2. SHADERS (PBR COOK-TORRANCE + 2048 PCF SHADOWS + 16 DYNAMIC LIGHTS)
+  // =========================================================================
+  function compileShader(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      console.error('Shader error:', gl.getShaderInfoLog(sh));
+      throw new Error(gl.getShaderInfoLog(sh));
+    }
+    return sh;
+  }
+  function createProgram(vs, fs) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vs));
+    gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+      console.error('Link error:', gl.getProgramInfoLog(p));
+      throw new Error(gl.getProgramInfoLog(p));
+    }
+    return p;
+  }
+
+  // Shadow pass program
+  const shadowProg = createProgram(`#version 300 es
+    layout(location=0) in vec3 aPos;
+    uniform mat4 uLightVP;
+    uniform mat4 uModel;
+    void main() {
+      gl_Position = uLightVP * uModel * vec4(aPos, 1.0);
+    }`, `#version 300 es
+    precision highp float;
+    void main() {}`
+  );
+
+  // Sky / Studio Backdrop program
+  const skyProg = createProgram(`#version 300 es
+    out vec2 vUV;
+    void main() {
+      vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+      vUV = p;
+      gl_Position = vec4(p * 2.0 - 1.0, 0.9999, 1.0);
+    }`, `#version 300 es
+    precision highp float;
+    in vec2 vUV;
+    uniform vec3 uSkyTop;
+    uniform vec3 uSkyHorizon;
+    uniform vec3 uSkyBottom;
+    out vec4 outColor;
+    void main() {
+      float t = vUV.y;
+      vec3 col = t > 0.45
+        ? mix(uSkyHorizon, uSkyTop, smoothstep(0.45, 1.0, t))
+        : mix(uSkyBottom, uSkyHorizon, smoothstep(0.0, 0.45, t));
+      outColor = vec4(col, 1.0);
+    }`
+  );
+
+  // Glow Billboard Program (flickering brass diya flames & temple halo)
+  const glowProg = createProgram(`#version 300 es
+    layout(location=0) in vec2 aQuad;
+    uniform mat4 uView;
+    uniform mat4 uProj;
+    uniform vec3 uCenter;
+    uniform float uSize;
+    out vec2 vUV;
+    void main() {
+      vec3 right = vec3(uView[0][0], uView[1][0], uView[2][0]);
+      vec3 up    = vec3(uView[0][1], uView[1][1], uView[2][1]);
+      vec3 wPos  = uCenter + (right * aQuad.x + up * aQuad.y) * uSize;
+      vUV = aQuad * 0.5 + 0.5;
+      gl_Position = uProj * uView * vec4(wPos, 1.0);
+    }`, `#version 300 es
+    precision highp float;
+    in vec2 vUV;
+    uniform vec3 uGlowColor;
+    uniform float uGlowAlpha;
+    out vec4 outColor;
+    void main() {
+      vec2 d = vUV * 2.0 - 1.0;
+      float r = length(d);
+      if (r > 1.0) discard;
+      float core = exp(-r * r * 12.0);
+      float halo = pow(max(0.0, 1.0 - r), 2.4);
+      vec3 col = mix(uGlowColor, vec3(1.0, 0.98, 0.88), core * 0.8);
+      outColor = vec4(col * (halo * 0.65 + core * 1.4), (halo * 0.55 + core) * uGlowAlpha);
+    }`
+  );
+
+  // Main Ultrarealistic PBR Program
+  const pbrProg = createProgram(`#version 300 es
+    layout(location=0) in vec3 aPos;
+    layout(location=1) in vec3 aNorm;
+    layout(location=2) in vec2 aUV;
+
+    uniform mat4 uModel;
+    uniform mat4 uViewProj;
+    uniform mat4 uLightVP;
+    uniform vec2 uUVScale;
+
+    out vec3 vWorldPos;
+    out vec3 vNormal;
+    out vec2 vUV;
+    out vec4 vShadowPos;
+
+    void main() {
+      vec4 wp = uModel * vec4(aPos, 1.0);
+      vWorldPos = wp.xyz;
+      vNormal = mat3(uModel) * aNorm;
+      vUV = aUV * uUVScale;
+      vShadowPos = uLightVP * wp;
+      gl_Position = uViewProj * wp;
+    }`, `#version 300 es
+    precision highp float;
+
+    in vec3 vWorldPos;
+    in vec3 vNormal;
+    in vec2 vUV;
+    in vec4 vShadowPos;
+
+    uniform vec3 uCamPos;
+    uniform vec3 uSunDir;
+    uniform vec3 uSunColor;
+    uniform vec3 uAmbSky;
+    uniform vec3 uAmbGround;
+    uniform float uExposure;
+
+    uniform vec3 uColor;
+    uniform float uRoughness;
+    uniform float uMetallic;
+    uniform vec3 uEmissive;
+    uniform float uAlpha;
+    uniform int uUseTex;
+    uniform float uBumpStrength;
+    uniform int uIsGlass;
+    uniform int uIsDecal;
+
+    uniform sampler2D uTex;
+    uniform sampler2D uShadowMap;
+
+    uniform int uNumLights;
+    uniform vec3 uLightPos[16];
+    uniform vec3 uLightCol[16];
+    uniform float uLightRad[16];
+
+    out vec4 outColor;
+
+    const float PI = 3.14159265359;
+
+    float D_GGX(float NoH, float r) {
+      float a = r * r;
+      float a2 = a * a;
+      float d = (NoH * NoH) * (a2 - 1.0) + 1.0;
+      return a2 / (PI * d * d + 1e-5);
+    }
+    float G_Schlick(float NoV, float NoL, float r) {
+      float k = (r + 1.0); k = (k * k) * 0.125;
+      float gv = NoV / (NoV * (1.0 - k) + k + 1e-5);
+      float gl = NoL / (NoL * (1.0 - k) + k + 1e-5);
+      return gv * gl;
+    }
+    vec3 F_Schlick(float VoH, vec3 F0) {
+      return F0 + (1.0 - F0) * pow(clamp(1.0 - VoH, 0.0, 1.0), 5.0);
+    }
+
+    float calcShadow(vec4 sp, float NoL) {
+      vec3 p = sp.xyz / sp.w * 0.5 + 0.5;
+      if (p.x < 0.01 || p.x > 0.99 || p.y < 0.01 || p.y > 0.99 || p.z > 0.998) return 1.0;
+      float bias = max(0.0012 * (1.0 - NoL), 0.00045);
+      vec2 texel = vec2(1.0 / 2048.0);
+      float vis = 0.0;
+      for (int x = -1; x <= 1; x++) {
+        for (int y = -1; y <= 1; y++) {
+          float d = texture(uShadowMap, p.xy + vec2(x, y) * texel * 1.45).r;
+          vis += (p.z - bias <= d) ? 1.0 : 0.0;
+        }
+      }
+      return vis / 9.0;
+    }
+
+    vec3 evalEnv(vec3 R, float rough) {
+      float up = clamp(R.y * 0.5 + 0.5, 0.0, 1.0);
+      vec3 hemi = mix(uAmbGround * 1.15, uAmbSky * 1.25, smoothstep(0.15, 0.85, up));
+      float sunLobe = pow(max(dot(R, uSunDir), 0.0), mix(48.0, 3.5, rough));
+      vec3 warmBounce = vec3(1.0, 0.84, 0.62) * (0.28 * (1.0 - abs(R.y)));
+      return hemi + warmBounce + uSunColor * sunLobe * (0.55 - 0.35 * rough);
+    }
+
+    vec3 acesTone(vec3 x) {
+      return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+    }
+
+    void main() {
+      if (uIsDecal == 1) {
+        vec2 c = vUV * 2.0 - 1.0;
+        float box = max(abs(c.x), abs(c.y));
+        float edge = 1.0 - smoothstep(0.55, 1.0, box);
+        float rad = 1.0 - smoothstep(0.3, 1.0, length(c));
+        float a = mix(edge, rad, 0.35) * uAlpha;
+        if (a < 0.005) discard;
+        outColor = vec4(uColor, a);
+        return;
+      }
+
+      vec3 N = normalize(vNormal);
+      vec3 V = normalize(uCamPos - vWorldPos);
+
+      vec3 albedo = uColor;
+      float rough = clamp(uRoughness, 0.05, 0.98);
+      if (uUseTex == 1) {
+        vec4 ts = texture(uTex, vUV);
+        albedo *= ts.rgb;
+        if (uBumpStrength > 0.001) {
+          float eps = 0.003;
+          float hL = dot(texture(uTex, vUV - vec2(eps, 0.0)).rgb, vec3(0.3,0.59,0.11));
+          float hR = dot(texture(uTex, vUV + vec2(eps, 0.0)).rgb, vec3(0.3,0.59,0.11));
+          float hD = dot(texture(uTex, vUV - vec2(0.0, eps)).rgb, vec3(0.3,0.59,0.11));
+          float hU = dot(texture(uTex, vUV + vec2(0.0, eps)).rgb, vec3(0.3,0.59,0.11));
+          vec3 dpdx = dFdx(vWorldPos);
+          vec3 dpdy = dFdy(vWorldPos);
+          vec2 dtdx = dFdx(vUV);
+          vec2 dtdy = dFdy(vUV);
+          vec3 T = normalize(dpdx * dtdy.y - dpdy * dtdx.y + vec3(1e-5));
+          vec3 B = normalize(cross(N, T));
+          N = normalize(N + (T * (hL - hR) + B * (hD - hU)) * uBumpStrength);
+          rough = clamp(rough + (0.5 - (hL+hR)*0.5) * 0.12, 0.06, 0.98);
+        }
+      }
+
+      // Subtle architectural vertical ambient occlusion near floor & high corners
+      float archAO = 0.80 + 0.20 * smoothstep(0.0, 1.6, vWorldPos.y);
+      if (vWorldPos.y > 0.05 && vWorldPos.y < 10.2 && abs(N.y) < 0.5) {
+        archAO *= 0.86 + 0.14 * smoothstep(0.0, 0.9, vWorldPos.y);
+      }
+
+      if (uIsGlass == 1) {
+        float NoV = max(dot(N, V), 0.0);
+        float fres = 0.08 + 0.82 * pow(1.0 - NoV, 4.0);
+        vec3 refl = evalEnv(reflect(-V, N), 0.06);
+        vec3 col = mix(albedo * 0.55, refl, fres);
+        col = pow(acesTone(col * uExposure), vec3(1.0 / 2.2));
+        outColor = vec4(col, clamp(uAlpha + fres * 0.45, 0.14, 0.82));
+        return;
+      }
+
+      vec3 F0 = mix(vec3(0.04), albedo, uMetallic);
+      float NoV = max(dot(N, V), 0.001);
+
+      // Directional Sunlight + PCF Shadow
+      vec3 L = normalize(uSunDir);
+      vec3 H = normalize(V + L);
+      float NoL = max(dot(N, L), 0.0);
+      float NoH = max(dot(N, H), 0.0);
+      float VoH = max(dot(V, H), 0.0);
+
+      float shadow = (NoL > 0.0) ? calcShadow(vShadowPos, NoL) : 0.0;
+      vec3 F = F_Schlick(VoH, F0);
+      float D = D_GGX(NoH, rough);
+      float G = G_Schlick(NoV, NoL, rough);
+      vec3 spec = (D * G * F) / (4.0 * NoV * NoL + 0.001);
+      vec3 kD = (1.0 - F) * (1.0 - uMetallic);
+      vec3 Lo = (kD * albedo / PI + spec) * uSunColor * NoL * shadow;
+
+      // Dynamic Interior Point Lights (Mandir, Chandeliers, Bedside Lamps, Coves, Diyas)
+      for (int i = 0; i < 16; i++) {
+        if (i >= uNumLights) break;
+        vec3 diff = uLightPos[i] - vWorldPos;
+        float d2 = dot(diff, diff);
+        float rad = uLightRad[i];
+        if (d2 > rad * rad) continue;
+        float dist = sqrt(d2);
+        vec3 pL = diff / (dist + 1e-4);
+        float pNoL = max(dot(N, pL), 0.0);
+        if (pNoL <= 0.0) continue;
+        float ratio = dist / rad;
+        float win = clamp(1.0 - ratio * ratio * ratio * ratio, 0.0, 1.0);
+        float atten = (win * win) / (d2 + 0.65);
+        vec3 pH = normalize(V + pL);
+        float pNoH = max(dot(N, pH), 0.0);
+        float pVoH = max(dot(V, pH), 0.0);
+        vec3 pF = F_Schlick(pVoH, F0);
+        float pD = D_GGX(pNoH, rough);
+        float pG = G_Schlick(NoV, pNoL, rough);
+        vec3 pSpec = (pD * pG * pF) / (4.0 * NoV * pNoL + 0.001);
+        vec3 pkD = (1.0 - pF) * (1.0 - uMetallic);
+        Lo += (pkD * albedo / PI + pSpec) * uLightCol[i] * pNoL * atten;
+      }
+
+      // Hemisphere IBL Ambient + Specular Environment Reflection
+      vec3 R = reflect(-V, N);
+      vec3 Fenv = F0 + (max(vec3(1.0 - rough), F0) - F0) * pow(1.0 - NoV, 5.0);
+      vec3 envSpec = evalEnv(R, rough) * Fenv * (1.0 - rough * 0.65);
+      vec3 ambDiff = mix(uAmbGround, uAmbSky, N.y * 0.5 + 0.5) * albedo * (1.0 - uMetallic) * (1.0 - Fenv * 0.45);
+      vec3 ambient = (ambDiff + envSpec) * archAO;
+
+      vec3 color = ambient + Lo + uEmissive;
+      color = acesTone(color * uExposure);
+      color = pow(color, vec3(1.0 / 2.2));
+      outColor = vec4(color, uAlpha);
+    }`
+  );
+
+  // =========================================================================
+  // 3. PROCEDURAL HIGH-RES TEXTURE GENERATOR (512x512 Canvas Textures)
+  // =========================================================================
+  const anisoExt = gl.getExtension('EXT_texture_filter_anisotropic');
+  const maxAniso = anisoExt ? Math.min(8, gl.getParameter(anisoExt.MAX_TEXTURE_MAX_ANISOTROPY_EXT)) : 1;
+
+  function makeCanvasTex(size, drawFn) {
+    const c = document.createElement('canvas');
+    c.width = c.height = size;
+    const ctx = c.getContext('2d');
+    drawFn(ctx, size);
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+    if (anisoExt) gl.texParameterf(gl.TEXTURE_2D, anisoExt.TEXTURE_MAX_ANISOTROPY_EXT, maxAniso);
+    return tex;
+  }
+
+  // Deterministic pseudo-random helper
+  function rngSeed(s) { return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+
+  const TEX = {};
+  // 1. Cream Satvario Italian Marble (Drawing, Dining, Bedrooms, Kitchen floor)
+  TEX.marble = makeCanvasTex(512, (ctx, S) => {
+    const r = rngSeed(101);
+    ctx.fillStyle = '#ece0cc';
+    ctx.fillRect(0, 0, S, S);
+    for (let i = 0; i < 48; i++) {
+      const gx = r()*S, gy = r()*S, gr = 40 + r()*130;
+      const g = ctx.createRadialGradient(gx, gy, 5, gx, gy, gr);
+      g.addColorStop(0, r() > 0.5 ? 'rgba(205,184,152,0.20)' : 'rgba(255,250,242,0.20)');
+      g.addColorStop(1, 'rgba(236,224,204,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+    }
+    // Delicate gold-taupe & grey marble veins
+    for (let v = 0; v < 26; v++) {
+      ctx.beginPath();
+      let x = r()*S, y = r()*S;
+      const ang = r()*Math.PI*2;
+      ctx.moveTo(x, y);
+      for (let k = 0; k < 18; k++) {
+        x += Math.cos(ang + (r()-0.5)*1.2) * 28;
+        y += Math.sin(ang + (r()-0.5)*1.2) * 28;
+        ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = v % 3 === 0 ? 'rgba(170,136,88,0.34)' : 'rgba(138,128,116,0.24)';
+      ctx.lineWidth = 1.0 + r()*2.6;
+      ctx.stroke();
+    }
+    // Fine 2x2 Italian slab grout seams
+    ctx.strokeStyle = 'rgba(162,146,122,0.34)';
+    ctx.lineWidth = 1.8;
+    ctx.strokeRect(1, 1, S/2-1, S/2-1); ctx.strokeRect(S/2, 1, S/2-1, S/2-1);
+    ctx.strokeRect(1, S/2, S/2-1, S/2-1); ctx.strokeRect(S/2, S/2, S/2-1, S/2-1);
+  });
+
+  // 2. Indian Burma Teak Wood (Furniture, Mandir, Doors, Wardrobes)
+  TEX.teak = makeCanvasTex(512, (ctx, S) => {
+    const r = rngSeed(202);
+    ctx.fillStyle = '#734524';
+    ctx.fillRect(0, 0, S, S);
+    for (let y = 0; y < S; y += 2) {
+      const wave = Math.sin(y * 0.045) * 14 + Math.sin(y * 0.12) * 6;
+      const lum = Math.floor(wave + (r() - 0.5) * 18);
+      ctx.fillStyle = `rgb(${115+lum},${68+Math.floor(lum*0.6)},${35+Math.floor(lum*0.35)})`;
+      ctx.fillRect(0, y, S, 2);
+    }
+    for (let i = 0; i < 65; i++) {
+      ctx.strokeStyle = i % 2 === 0 ? 'rgba(42,20,8,0.28)' : 'rgba(165,112,62,0.16)';
+      ctx.lineWidth = 0.8 + r()*2.5;
+      ctx.beginPath();
+      const y0 = r()*S;
+      ctx.moveTo(0, y0);
+      ctx.bezierCurveTo(S*0.33, y0+(r()-0.5)*16, S*0.66, y0+(r()-0.5)*16, S, y0);
+      ctx.stroke();
+    }
+  });
+
+  // 3. Honey Teak Outdoor Balcony Plank Decking
+  TEX.deck = makeCanvasTex(512, (ctx, S) => {
+    const r = rngSeed(303);
+    const planks = 6;
+    const pw = S / planks;
+    for (let p = 0; p < planks; p++) {
+      const shade = Math.floor((r() - 0.5) * 26);
+      ctx.fillStyle = `rgb(${156+shade},${108+Math.floor(shade*0.7)},${66+Math.floor(shade*0.5)})`;
+      ctx.fillRect(p*pw, 0, pw, S);
+      for (let i = 0; i < 24; i++) {
+        ctx.strokeStyle = i%3===0 ? 'rgba(72,40,16,0.22)' : 'rgba(205,158,104,0.14)';
+        ctx.lineWidth = 1 + r()*1.6;
+        const x0 = p*pw + r()*pw;
+        ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x0 + (r()-0.5)*5, S); ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(42,26,14,0.75)';
+      ctx.fillRect(p*pw, 0, 3, S);
+      // Staggered butt joint
+      const jy = ((p * 173) % S);
+      ctx.fillRect(p*pw, jy, pw, 2.5);
+    }
+  });
+
+  // 4. Emerald-Black Indian Kitchen Granite
+  TEX.granite = makeCanvasTex(512, (ctx, S) => {
+    const r = rngSeed(404);
+    ctx.fillStyle = '#183428';
+    ctx.fillRect(0, 0, S, S);
+    for (let i = 0; i < 4500; i++) {
+      const pick = r();
+      ctx.fillStyle = pick < 0.4 ? 'rgba(14,32,24,0.75)' : pick < 0.78 ? 'rgba(38,88,62,0.55)' : pick < 0.94 ? 'rgba(110,165,132,0.45)' : 'rgba(218,225,212,0.55)';
+      const sz = 1 + r()*3.2;
+      ctx.fillRect(r()*S, r()*S, sz, sz);
+    }
+    for (let v = 0; v < 14; v++) {
+      ctx.strokeStyle = 'rgba(130,192,154,0.18)';
+      ctx.lineWidth = 1 + r()*3;
+      ctx.beginPath();
+      ctx.moveTo(r()*S, r()*S);
+      ctx.quadraticCurveTo(r()*S, r()*S, r()*S, r()*S);
+      ctx.stroke();
+    }
+  });
+
+  // 5. Matte Grey Stone Bathroom Tiles
+  TEX.bathTile = makeCanvasTex(512, (ctx, S) => {
+    const r = rngSeed(505);
+    const n = 4, cell = S / n;
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const v = 166 + Math.floor((r()-0.5)*20);
+      ctx.fillStyle = `rgb(${v},${v-2},${v-5})`;
+      ctx.fillRect(x*cell, y*cell, cell, cell);
+      for (let k = 0; k < 28; k++) {
+        ctx.fillStyle = r()>0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(70,70,75,0.07)';
+        ctx.beginPath(); ctx.arc(x*cell+r()*cell, y*cell+r()*cell, 4+r()*18, 0, Math.PI*2); ctx.fill();
+      }
+      ctx.strokeStyle = 'rgba(95,95,98,0.45)'; ctx.lineWidth = 2.5;
+      ctx.strokeRect(x*cell+1, y*cell+1, cell-2, cell-2);
+    }
+  });
+
+  // 6. Intricate Maroon & Gold Jaipuri Mandala Rug (Drawing Room)
+  TEX.jaipuriRug = makeCanvasTex(512, (ctx, S) => {
+    ctx.fillStyle = '#6c1f25';
+    ctx.fillRect(0, 0, S, S);
+    // Concentric ornate borders
+    const borders = [[16,'#d8a956',10],[32,'#262436',14],[52,'#e5c88e',6],[64,'#87292e',16],[84,'#d8a956',4]];
+    borders.forEach(([m, col, lw]) => {
+      ctx.strokeStyle = col; ctx.lineWidth = lw;
+      ctx.strokeRect(m, m, S-2*m, S-2*m);
+    });
+    // Border paisley / lotus motifs
+    ctx.fillStyle = '#e4bd73';
+    for (let i = 40; i <= S-40; i += 28) {
+      [[i,32],[i,S-32],[32,i],[S-32,i]].forEach(([px,py]) => {
+        ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI*2); ctx.fill();
+      });
+    }
+    // Central sacred 16-petal lotus medallion
+    ctx.save(); ctx.translate(S/2, S/2);
+    for (let ring = 0; ring < 3; ring++) {
+      const rad = [132, 92, 48][ring];
+      const petals = [16, 12, 8][ring];
+      ctx.fillStyle = ['#1f2233', '#d9ad5b', '#7a2229'][ring];
+      ctx.beginPath(); ctx.arc(0, 0, rad, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = '#f1d69a'; ctx.lineWidth = 2.5; ctx.stroke();
+      for (let p = 0; p < petals; p++) {
+        ctx.save(); ctx.rotate((p / petals) * Math.PI * 2);
+        ctx.fillStyle = ring === 1 ? '#8a272f' : '#e6c278';
+        ctx.beginPath(); ctx.ellipse(0, -rad*0.68, rad*0.14, rad*0.26, 0, 0, Math.PI*2); ctx.fill();
+        ctx.restore();
+      }
+    }
+    ctx.fillStyle = '#f5d996'; ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+  });
+
+  // 7. Ivory & Champagne-Gold Bedroom Mandala Rug
+  TEX.bedRug = makeCanvasTex(512, (ctx, S) => {
+    ctx.fillStyle = '#dfd1b8';
+    ctx.fillRect(0, 0, S, S);
+    ctx.strokeStyle = '#b4925c'; ctx.lineWidth = 10; ctx.strokeRect(20, 20, S-40, S-40);
+    ctx.strokeStyle = '#8b6a3b'; ctx.lineWidth = 4; ctx.strokeRect(38, 38, S-76, S-76);
+    ctx.save(); ctx.translate(S/2, S/2);
+    for (let p = 0; p < 16; p++) {
+      ctx.save(); ctx.rotate(p * Math.PI / 8);
+      ctx.strokeStyle = 'rgba(156,120,66,0.45)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(0, -90, 22, 68, 0, 0, Math.PI*2); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  });
+
+  // 8. Backlit Golden Lotus CNC Jali Panel (Pooja Mandir)
+  TEX.mandirJali = makeCanvasTex(512, (ctx, S) => {
+    const g = ctx.createRadialGradient(S/2, S*0.52, 20, S/2, S*0.52, S*0.62);
+    g.addColorStop(0, '#fff7d6');
+    g.addColorStop(0.5, '#ffcf70');
+    g.addColorStop(1, '#c87e22');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, S, S);
+    // Carved teak lattice spokes & lotus petals
+    ctx.save(); ctx.translate(S/2, S*0.52);
+    ctx.strokeStyle = '#5a2d0e';
+    for (let rad = 52; rad <= 260; rad += 44) {
+      ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.arc(0, 0, rad, 0, Math.PI*2); ctx.stroke();
+    }
+    for (let i = 0; i < 16; i++) {
+      ctx.save(); ctx.rotate(i * Math.PI / 8);
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(0, -30);
+      ctx.quadraticCurveTo(34, -120, 0, -245);
+      ctx.quadraticCurveTo(-34, -120, 0, -30);
+      ctx.stroke();
+      ctx.restore();
+    }
+    // Radiant golden Om halo center
+    ctx.fillStyle = '#fff5cc'; ctx.beginPath(); ctx.arc(0, 0, 42, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#6b340e'; ctx.lineWidth = 6; ctx.stroke();
+    ctx.restore();
+    ctx.strokeStyle = '#4c250b'; ctx.lineWidth = 22; ctx.strokeRect(11, 11, S-22, S-22);
+  });
+
+  // 9. Rajasthani Pichwai Sacred Lotus Pond Art (Drawing Room & Master Bed)
+  TEX.pichwai = makeCanvasTex(512, (ctx, S) => {
+    ctx.fillStyle = '#1b3a34'; ctx.fillRect(0, 0, S, S);
+    // Decorative floral gold border
+    ctx.strokeStyle = '#d8a64c'; ctx.lineWidth = 18; ctx.strokeRect(9, 9, S-18, S-18);
+    ctx.strokeStyle = '#8b2924'; ctx.lineWidth = 8; ctx.strokeRect(26, 26, S-52, S-52);
+    // Warm sacred glow arch in center
+    const g = ctx.createRadialGradient(S/2, S*0.48, 12, S/2, S*0.48, 165);
+    g.addColorStop(0, '#ffe8a8'); g.addColorStop(0.55, '#d49a48'); g.addColorStop(1, 'rgba(27,58,52,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(S/2, S*0.48, 165, 0, Math.PI*2); ctx.fill();
+    // Stylized sacred blooming pink lotuses & green lotus pads
+    const lotuses = [[105,360,36],[185,395,30],[330,395,32],[408,355,36],[125,245,28],[390,250,28],[256,145,42]];
+    lotuses.forEach(([x,y,sz]) => {
+      ctx.fillStyle = '#2d6a49';
+      ctx.beginPath(); ctx.ellipse(x, y+sz*0.55, sz*1.1, sz*0.45, 0, 0, Math.PI*2); ctx.fill();
+      for (let p = -2; p <= 2; p++) {
+        ctx.save(); ctx.translate(x, y); ctx.rotate(p * 0.34);
+        ctx.fillStyle = Math.abs(p) === 0 ? '#f8c3cf' : '#e57e98';
+        ctx.beginPath(); ctx.ellipse(0, -sz*0.35, sz*0.28, sz*0.62, 0, 0, Math.PI*2); ctx.fill();
+        ctx.restore();
+      }
+      ctx.fillStyle = '#f5cb5c'; ctx.beginPath(); ctx.arc(x, y-sz*0.1, sz*0.18, 0, Math.PI*2); ctx.fill();
+    });
+    // Central golden temple shrine / sacred figure silhouette
+    ctx.fillStyle = '#c8452a'; ctx.beginPath(); ctx.arc(S/2, S*0.52, 54, Math.PI, 0); ctx.lineTo(S/2+54, S*0.72); ctx.lineTo(S/2-54, S*0.72); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#f7d57c'; ctx.beginPath(); ctx.arc(S/2, S*0.48, 22, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#f4a261'; ctx.beginPath(); ctx.moveTo(S/2-28, S*0.72); ctx.quadraticCurveTo(S/2, S*0.45, S/2+28, S*0.72); ctx.fill();
+  });
+
+  // 9b. Pastel Ivory Radha-Krishna & Lotus Pichwai (Master Bedroom)
+  TEX.radhaKrishna = makeCanvasTex(512, (ctx, S) => {
+    ctx.fillStyle = '#efe5cf'; ctx.fillRect(0, 0, S, S);
+    ctx.strokeStyle = '#c6933c'; ctx.lineWidth = 18; ctx.strokeRect(9, 9, S-18, S-18);
+    ctx.strokeStyle = '#5c7c66'; ctx.lineWidth = 6; ctx.strokeRect(26, 26, S-52, S-52);
+    const g = ctx.createRadialGradient(S/2, S*0.45, 20, S/2, S*0.45, 185);
+    g.addColorStop(0, '#fff7dc'); g.addColorStop(0.7, '#e7d3aa'); g.addColorStop(1, 'rgba(239,229,207,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+    // Soft pond & blooming pastel pink lotuses across lower half
+    ctx.fillStyle = '#c9d7c5'; ctx.fillRect(32, S*0.66, S-64, S*0.28);
+    [[95,380,30],[170,410,26],[340,410,26],[415,380,30],[120,260,24],[395,255,24]].forEach(([x,y,sz]) => {
+      ctx.fillStyle = '#4e7c59'; ctx.beginPath(); ctx.ellipse(x, y+sz*0.5, sz*1.05, sz*0.42, 0, 0, Math.PI*2); ctx.fill();
+      for (let p = -2; p <= 2; p++) {
+        ctx.save(); ctx.translate(x, y); ctx.rotate(p * 0.34);
+        ctx.fillStyle = p===0 ? '#fbd6df' : '#e68ea6';
+        ctx.beginPath(); ctx.ellipse(0, -sz*0.32, sz*0.26, sz*0.58, 0, 0, Math.PI*2); ctx.fill();
+        ctx.restore();
+      }
+    });
+    // Graceful stylized Krishna (soft indigo-blue + gold dhoti) & Radha (saffron-pink saree) silhouettes
+    ctx.fillStyle = '#e7b952'; ctx.beginPath(); ctx.arc(S*0.46, S*0.32, 34, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#3b648a'; ctx.beginPath(); ctx.arc(S*0.46, S*0.32, 16, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#d99838'; ctx.beginPath(); ctx.moveTo(S*0.46-24, S*0.68); ctx.quadraticCurveTo(S*0.46, S*0.38, S*0.46+22, S*0.68); ctx.fill();
+    ctx.fillStyle = '#d65d68'; ctx.beginPath(); ctx.moveTo(S*0.56-22, S*0.68); ctx.quadraticCurveTo(S*0.56, S*0.40, S*0.56+26, S*0.68); ctx.fill();
+    ctx.fillStyle = '#e8b68c'; ctx.beginPath(); ctx.arc(S*0.56, S*0.35, 14, 0, Math.PI*2); ctx.fill();
+    // Golden Flute
+    ctx.strokeStyle = '#c88c24'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(S*0.39, S*0.39); ctx.lineTo(S*0.54, S*0.37); ctx.stroke();
+  });
+
+  // 9c. Royal Maroon & Gold Tanjore Sacred Mandala Relief (Drawing Sofa & Guest Bedrooms)
+  TEX.tanjoreOm = makeCanvasTex(512, (ctx, S) => {
+    ctx.fillStyle = '#5c181d'; ctx.fillRect(0, 0, S, S);
+    ctx.strokeStyle = '#e0af4c'; ctx.lineWidth = 20; ctx.strokeRect(10, 10, S-20, S-20);
+    ctx.strokeStyle = '#9a6820'; ctx.lineWidth = 6; ctx.strokeRect(28, 28, S-56, S-56);
+    ctx.save(); ctx.translate(S/2, S/2);
+    const g = ctx.createRadialGradient(0, 0, 15, 0, 0, 180);
+    g.addColorStop(0, '#ffe9a8'); g.addColorStop(0.55, '#c98e2c'); g.addColorStop(1, 'rgba(92,24,29,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 180, 0, Math.PI*2); ctx.fill();
+    for (let i = 0; i < 24; i++) {
+      ctx.save(); ctx.rotate(i * Math.PI / 12);
+      ctx.fillStyle = i % 2 === 0 ? '#f0c668' : '#b87b22';
+      ctx.beginPath(); ctx.ellipse(0, -118, 12, 42, 0, 0, Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+    ctx.fillStyle = '#6c1b20'; ctx.beginPath(); ctx.arc(0, 0, 76, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#f8dc92'; ctx.lineWidth = 6; ctx.stroke();
+    // Stylized Sacred Golden Sun/Mandala Emblem
+    ctx.fillStyle = '#f8dc92'; ctx.font = 'bold 92px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('ॐ', 0, 6);
+    ctx.restore();
+  });
+
+  // 10. Gold-Saffron Banarasi Brocade Fabric (Bed Runners & Accent Pillows)
+  TEX.brocade = makeCanvasTex(256, (ctx, S) => {
+    ctx.fillStyle = '#b9893e'; ctx.fillRect(0, 0, S, S);
+    ctx.strokeStyle = 'rgba(248,220,152,0.55)'; ctx.lineWidth = 2;
+    for (let y = 16; y < S; y += 32) for (let x = 16; x < S; x += 32) {
+      ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI*2); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,235,175,0.45)';
+      ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI*2); ctx.fill();
+    }
+  });
+
+  // 11. Warm Ivory Plaster Wall with subtle organic stipple
+  TEX.plaster = makeCanvasTex(256, (ctx, S) => {
+    const r = rngSeed(707);
+    ctx.fillStyle = '#f4ede1'; ctx.fillRect(0, 0, S, S);
+    for (let i = 0; i < 1800; i++) {
+      ctx.fillStyle = r() > 0.5 ? 'rgba(255,255,252,0.14)' : 'rgba(196,184,166,0.10)';
+      ctx.fillRect(r()*S, r()*S, 2 + r()*4, 2 + r()*4);
+    }
+  });
+
+  // 12. Woven Cream Silk Upholstery / Curtain Linen
+  TEX.linen = makeCanvasTex(256, (ctx, S) => {
+    ctx.fillStyle = '#ebe1d0'; ctx.fillRect(0, 0, S, S);
+    for (let i = 0; i < S; i += 4) {
+      ctx.fillStyle = 'rgba(182,168,146,0.14)'; ctx.fillRect(0, i, S, 1);
+      ctx.fillStyle = 'rgba(255,252,245,0.14)'; ctx.fillRect(i, 0, 1, S);
+    }
+  });
+
+  // =========================================================================
+  // 4. PROCEDURAL 3D GEOMETRY BUILDERS (Boxes, Cylinders, Lathes, Cushions)
+  // =========================================================================
+  function createMesh(positions, normals, uvs, indices) {
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    const makeBuf = (arr, loc, size) => {
+      const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+      return b;
+    };
+    makeBuf(positions, 0, 3);
+    makeBuf(normals, 1, 3);
+    makeBuf(uvs, 2, 2);
+    const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(indices), gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    return {
+      vao, count: indices.length,
+      positions: new Float32Array(positions),
+      normals: new Float32Array(normals),
+      uvs: new Float32Array(uvs),
+      indices: new Uint32Array(indices)
+    };
+  }
+
+  function buildBox(w = 1, h = 1, d = 1, tileUV = false) {
+    const hw = w/2, hh = h/2, hd = d/2;
+    const p = [], n = [], u = [], idx = [];
+    const faces = [
+      { n:[0,0,1],  v:[[-hw,-hh,hd],[hw,-hh,hd],[hw,hh,hd],[-hw,hh,hd]], uv: tileUV ? [w,h] : [1,1] },
+      { n:[0,0,-1], v:[[hw,-hh,-hd],[-hw,-hh,-hd],[-hw,hh,-hd],[hw,hh,-hd]], uv: tileUV ? [w,h] : [1,1] },
+      { n:[1,0,0],  v:[[hw,-hh,hd],[hw,-hh,-hd],[hw,hh,-hd],[hw,hh,hd]], uv: tileUV ? [d,h] : [1,1] },
+      { n:[-1,0,0], v:[[-hw,-hh,-hd],[-hw,-hh,hd],[-hw,hh,hd],[-hw,hh,-hd]], uv: tileUV ? [d,h] : [1,1] },
+      { n:[0,1,0],  v:[[-hw,hh,hd],[hw,hh,hd],[hw,hh,-hd],[-hw,hh,-hd]], uv: tileUV ? [w,d] : [1,1] },
+      { n:[0,-1,0], v:[[-hw,-hh,-hd],[hw,-hh,-hd],[hw,-hh,hd],[-hw,-hh,hd]], uv: tileUV ? [w,d] : [1,1] }
+    ];
+    let vi = 0;
+    for (const f of faces) {
+      for (let i = 0; i < 4; i++) {
+        p.push(...f.v[i]); n.push(...f.n);
+      }
+      u.push(0,0, f.uv[0],0, f.uv[0],f.uv[1], 0,f.uv[1]);
+      idx.push(vi,vi+1,vi+2, vi,vi+2,vi+3);
+      vi += 4;
+    }
+    return createMesh(p, n, u, idx);
+  }
+
+  // Smooth Lathe builder for Brass Kalash, Diyas, Temple Pillars, Samai Lamps, Urli Bowls, Vases, Chandeliers, Basins
+  function buildLathe(profile, segs = 24) {
+    const p = [], n = [], u = [], idx = [];
+    const rows = profile.length;
+    for (let r = 0; r < rows; r++) {
+      const [rad, y] = profile[r];
+      const prev = profile[Math.max(0, r-1)];
+      const next = profile[Math.min(rows-1, r+1)];
+      let dr = next[0] - prev[0], dy = next[1] - prev[1];
+      let nx = dy, ny = -dr;
+      const nl = Math.hypot(nx, ny) || 1; nx/=nl; ny/=nl;
+      for (let s = 0; s <= segs; s++) {
+        const a = (s / segs) * Math.PI * 2;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        p.push(ca * rad, y, sa * rad);
+        n.push(ca * nx, ny, sa * nx);
+        u.push(s / segs, r / (rows - 1));
+      }
+    }
+    const stride = segs + 1;
+    for (let r = 0; r < rows - 1; r++) {
+      for (let s = 0; s < segs; s++) {
+        const a = r*stride + s, b = a + 1, c = a + stride, d = c + 1;
+        idx.push(a, c, b, b, c, d);
+      }
+    }
+    return createMesh(p, n, u, idx);
+  }
+
+  // Soft pillow / rounded cushion superellipsoid
+  function buildCushion(segs = 14, exp = 0.42) {
+    const p = [], n = [], u = [], idx = [];
+    const sgnPow = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e);
+    for (let i = 0; i <= segs; i++) {
+      const v = (i / segs) * Math.PI - Math.PI * 0.5;
+      const cv = Math.cos(v), sv = Math.sin(v);
+      for (let j = 0; j <= segs * 2; j++) {
+        const th = (j / (segs * 2)) * Math.PI * 2;
+        const ct = Math.cos(th), st = Math.sin(th);
+        const x = sgnPow(cv, exp) * sgnPow(ct, exp) * 0.5;
+        const y = sgnPow(sv, exp) * 0.5;
+        const z = sgnPow(cv, exp) * sgnPow(st, exp) * 0.5;
+        const nx = sgnPow(cv, 2-exp) * sgnPow(ct, 2-exp);
+        const ny = sgnPow(sv, 2-exp);
+        const nz = sgnPow(cv, 2-exp) * sgnPow(st, 2-exp);
+        const nl = Math.hypot(nx, ny, nz) || 1;
+        p.push(x, y, z); n.push(nx/nl, ny/nl, nz/nl); u.push(j/(segs*2), i/segs);
+      }
+    }
+    const stride = segs * 2 + 1;
+    for (let i = 0; i < segs; i++) {
+      for (let j = 0; j < segs * 2; j++) {
+        const a = i*stride + j, b = a + 1, c = a + stride, d = c + 1;
+        idx.push(a, b, c, b, d, c);
+      }
+    }
+    return createMesh(p, n, u, idx);
+  }
+
+  function buildPlane() {
+    return createMesh(
+      [-0.5,0,-0.5, 0.5,0,-0.5, 0.5,0,0.5, -0.5,0,0.5],
+      [0,1,0, 0,1,0, 0,1,0, 0,1,0],
+      [0,0, 1,0, 1,1, 0,1],
+      [0,2,1, 0,3,2]
+    );
+  }
+
+  const GEO = {
+    box: buildBox(1, 1, 1, false),
+    plane: buildPlane(),
+    cushion: buildCushion(12, 0.42),
+    sphere: buildCushion(12, 1.0),
+    cyl: buildLathe([[0,0],[0.5,0],[0.5,0.02],[0.5,0.98],[0.5,1],[0,1]], 20),
+    // Brass Urli Bowl (wide ceremonial Indian flower bowl)
+    urli: buildLathe([[0,0],[0.36,0],[0.45,0.14],[0.50,0.34],[0.47,0.44],[0.55,0.48],[0.44,0.46],[0.42,0.28],[0,0.10]], 26),
+    // Tall Standing Brass Samai Lamp (traditional Indian temple oil lamp)
+    samai: buildLathe([[0,0],[0.48,0],[0.45,0.06],[0.26,0.14],[0.11,0.24],[0.07,0.55],[0.14,0.62],[0.06,0.70],[0.05,1.25],[0.12,1.34],[0.06,1.42],[0.05,1.88],[0.34,1.98],[0.38,2.04],[0.14,2.06],[0.08,2.30],[0,2.48]], 22),
+    // Hanging Brass Temple Bell (Ghanti)
+    bell: buildLathe([[0,0.9],[0.06,0.85],[0.08,0.62],[0.16,0.45],[0.24,0.20],[0.34,0.03],[0.28,0],[0.20,0.18],[0.06,0.10],[0,0.05]], 20),
+    // Brass Temple Pillar (fluted turned column)
+    pillar: buildLathe([[0,0],[0.5,0],[0.5,0.08],[0.36,0.14],[0.42,0.20],[0.30,0.28],[0.28,0.75],[0.38,0.82],[0.30,0.88],[0.46,0.94],[0.50,1.0],[0,1.0]], 20),
+    // Brass Kalash / Sacred Pot
+    kalash: buildLathe([[0,0],[0.26,0],[0.38,0.22],[0.44,0.46],[0.34,0.68],[0.20,0.80],[0.28,0.92],[0.18,0.95],[0,0.85]], 20),
+    // Brass Lotus Lamp Shade / Chandelier Bowl
+    lotus: buildLathe([[0,0],[0.18,0.04],[0.46,0.18],[0.54,0.36],[0.42,0.50],[0.24,0.48],[0.10,0.22],[0,0.16]], 20),
+    // Terracotta Planter Pot
+    pot: buildLathe([[0,0],[0.34,0],[0.46,0.78],[0.52,0.84],[0.52,0.96],[0.42,0.96],[0.40,0.75],[0,0.72]], 20),
+    // Bedside Lamp Base + Shade
+    lampBase: buildLathe([[0,0],[0.32,0],[0.36,0.15],[0.42,0.42],[0.28,0.72],[0.12,0.88],[0.10,1.0]], 20),
+    lampShade: buildLathe([[0.48,0],[0.32,1.0],[0.30,1.0],[0.45,0]], 22),
+    // Ceramic Wash Basin Bowl
+    basin: buildLathe([[0,0.1],[0.28,0.1],[0.46,0.35],[0.50,0.68],[0.44,0.68],[0.38,0.34],[0,0.24]], 22)
+  };
+
+  // =========================================================================
+  // 5. MATERIAL LIBRARY (PBR Indian Devotional Luxury Palette)
+  // =========================================================================
+  const MAT = {
+    marble:     { col:[0.96,0.92,0.86], rough:0.14, metal:0.0,  tex:TEX.marble,   bump:0.35, uvScale:0.16 },
+    plaster:    { col:[0.91,0.88,0.83], rough:0.88, metal:0.0,  tex:TEX.plaster,  bump:0.25, uvScale:0.25 },
+    wallCap:    { col:[0.82,0.79,0.74], rough:0.90, metal:0.0,  tex:null,         bump:0 },
+    exterior:   { col:[0.80,0.77,0.72], rough:0.88, metal:0.0,  tex:TEX.plaster,  bump:0.30, uvScale:0.20 },
+    slabEdge:   { col:[0.56,0.54,0.51], rough:0.84, metal:0.0,  tex:null,         bump:0 },
+    teak:       { col:[0.86,0.68,0.52], rough:0.42, metal:0.0,  tex:TEX.teak,     bump:0.75, uvScale:0.45 },
+    darkTeak:   { col:[0.62,0.44,0.30], rough:0.38, metal:0.0,  tex:TEX.teak,     bump:0.80, uvScale:0.50 },
+    deck:       { col:[0.96,0.88,0.76], rough:0.62, metal:0.0,  tex:TEX.deck,     bump:0.85, uvScale:0.24 },
+    granite:    { col:[0.85,0.95,0.88], rough:0.16, metal:0.05, tex:TEX.granite,  bump:0.40, uvScale:0.42 },
+    bathTile:   { col:[0.82,0.82,0.81], rough:0.48, metal:0.0,  tex:TEX.bathTile, bump:0.45, uvScale:0.26 },
+    brass:      { col:[0.95,0.76,0.34], rough:0.22, metal:0.92, tex:null,         bump:0 },
+    copper:     { col:[0.90,0.50,0.32], rough:0.28, metal:0.90, tex:null,         bump:0 },
+    steel:      { col:[0.82,0.84,0.86], rough:0.24, metal:0.88, tex:null,         bump:0 },
+    darkMetal:  { col:[0.16,0.16,0.17], rough:0.36, metal:0.78, tex:null,         bump:0 },
+    ceramic:    { col:[0.96,0.96,0.95], rough:0.18, metal:0.0,  tex:null,         bump:0 },
+    creamSilk:  { col:[0.94,0.90,0.82], rough:0.82, metal:0.0,  tex:TEX.linen,    bump:0.35, uvScale:0.6 },
+    ivoryLinen: { col:[0.97,0.95,0.91], rough:0.85, metal:0.0,  tex:TEX.linen,    bump:0.30, uvScale:0.5 },
+    brocade:    { col:[0.96,0.84,0.58], rough:0.58, metal:0.20, tex:TEX.brocade,  bump:0.55, uvScale:1.4 },
+    saffron:    { col:[0.84,0.40,0.14], rough:0.78, metal:0.0,  tex:TEX.linen,    bump:0.35, uvScale:0.9 },
+    maroon:     { col:[0.52,0.14,0.17], rough:0.78, metal:0.0,  tex:TEX.linen,    bump:0.35, uvScale:0.9 },
+    jaipuriRug: { col:[1.0,1.0,1.0],    rough:0.92, metal:0.0,  tex:TEX.jaipuriRug,bump:0.65, uvScale:1.0 },
+    bedRug:     { col:[1.0,1.0,1.0],    rough:0.92, metal:0.0,  tex:TEX.bedRug,   bump:0.55, uvScale:1.0 },
+    mandirJali: { col:[1.0,0.94,0.82],  rough:0.45, metal:0.0,  tex:TEX.mandirJali,bump:0.6, uvScale:1.0, emissive:[0.48,0.30,0.09] },
+    pichwai:    { col:[1.0,1.0,1.0],    rough:0.55, metal:0.0,  tex:TEX.pichwai,  bump:0.20, uvScale:1.0 },
+    radhaKrishna:{ col:[1.0,1.0,1.0],   rough:0.55, metal:0.0,  tex:TEX.radhaKrishna,bump:0.20, uvScale:1.0 },
+    tanjoreOm:  { col:[1.0,1.0,1.0],    rough:0.45, metal:0.15, tex:TEX.tanjoreOm,bump:0.25, uvScale:1.0 },
+    terracotta: { col:[0.74,0.38,0.23], rough:0.78, metal:0.0,  tex:TEX.plaster,  bump:0.70, uvScale:0.8 },
+    foliage:    { col:[0.20,0.44,0.19], rough:0.68, metal:0.0,  tex:null,         bump:0 },
+    tulsiLeaf:  { col:[0.24,0.52,0.20], rough:0.62, metal:0.0,  tex:null,         bump:0 },
+    marigold:   { col:[0.98,0.56,0.06], rough:0.70, metal:0.0,  tex:null,         bump:0 },
+    marigoldY:  { col:[0.99,0.78,0.10], rough:0.70, metal:0.0,  tex:null,         bump:0 },
+    tvScreen:   { col:[0.05,0.05,0.06], rough:0.10, metal:0.10, tex:null,         bump:0 },
+    lampGlow:   { col:[1.0,0.94,0.80],  rough:0.65, metal:0.0,  tex:null,         bump:0, emissive:[0.75,0.54,0.24] },
+    coveGlow:   { col:[1.0,0.95,0.84],  rough:0.50, metal:0.0,  tex:null,         bump:0, emissive:[0.85,0.62,0.30] },
+    glass:      { col:[0.75,0.86,0.90], rough:0.06, metal:0.0,  tex:null,         bump:0, glass:true, alpha:0.22 },
+    water:      { col:[0.28,0.52,0.54], rough:0.05, metal:0.0,  tex:null,         bump:0, glass:true, alpha:0.58 },
+    curtain:    { col:[0.96,0.94,0.88], rough:0.90, metal:0.0,  tex:TEX.linen,    bump:0.25, uvScale:0.6, alpha:0.88 },
+    mirror:     { col:[0.92,0.95,0.96], rough:0.06, metal:0.96, tex:null,         bump:0 },
+    shadowAO:   { col:[0.07,0.05,0.03], rough:1.0,  metal:0.0,  tex:null,         bump:0, decal:true, alpha:0.34 }
+  };
+
+  // =========================================================================
+  // 6. SCENE GRAPH & ARCHITECTURAL BUILDER FOR FLAT 006 (EXACT DIMENSIONS)
+  // =========================================================================
+  // Coordinate system in FEET (matching floor plan labels to the inch!):
+  // +X = East, +Z = South, +Y = Up (0 = interior floor top)
+  const opaqueItems = [];
+  const decalItems  = [];
+  const glassItems  = [];
+  const glowLights  = []; // flickering flame & halo billboards
+  const animFans    = []; // ceiling fans to rotate smoothly
+  const animSwings  = []; // balcony Jhoola swing group
+
+  // Tag flags: 'always' | 'cutawayOnly' | 'fullOnly'
+  function addMesh(mesh, matName, modelMat, opts = {}) {
+    const mat = MAT[matName];
+    const item = {
+      mesh, matName, mat, model: modelMat,
+      uvScale: opts.uv || [1, 1],
+      vis: opts.vis || 'always',
+      castShadow: opts.castShadow !== false,
+      emissiveBoost: opts.emissiveBoost || 1.0,
+      alphaOverride: opts.alpha
+    };
+    if (mat.decal) decalItems.push(item);
+    else if (mat.glass || (opts.alpha && opts.alpha < 0.99)) glassItems.push(item);
+    else opaqueItems.push(item);
+    return item;
+  }
+
+  function addBox(x, y, z, w, h, d, matName, opts = {}) {
+    const rotY = opts.rotY || 0;
+    const mat = MAT[matName];
+    const s = mat.uvScale || 1;
+    const tile = opts.tile !== false && mat.tex && matName !== 'jaipuriRug' && matName !== 'bedRug' && matName !== 'mandirJali' && matName !== 'pichwai' && matName !== 'radhaKrishna' && matName !== 'tanjoreOm';
+    const uv = opts.uv || (tile ? [Math.max(w, d) * s, Math.max(h, Math.min(w, d)) * s] : [1, 1]);
+    const m = M4.mul(M4.trs([x, y, z], rotY, [1,1,1]), M4.scale(w, h, d));
+    return addMesh(GEO.box, matName, m, { ...opts, uv });
+  }
+
+  function addPart(geo, x, y, z, sx, sy, sz, matName, opts = {}) {
+    let m = M4.translate(x, y, z);
+    if (opts.rotY) m = M4.mul(m, M4.rotY(opts.rotY));
+    if (opts.rotX) m = M4.mul(m, M4.rotX(opts.rotX));
+    if (opts.rotZ) m = M4.mul(m, M4.rotZ(opts.rotZ));
+    m = M4.mul(m, M4.scale(sx, sy, sz));
+    return addMesh(geo, matName, m, opts);
+  }
+
+  function addContactShadow(x, z, w, d, alpha = 0.32, y = 0.012) {
+    const m = M4.mul(M4.translate(x, y, z), M4.scale(w, 1, d));
+    addMesh(GEO.plane, 'shadowAO', m, { alpha, castShadow: false });
+  }
+
+  function addGlow(x, y, z, size, color = [1.0, 0.72, 0.25], flicker = 1.0, vis = 'always') {
+    glowLights.push({ pos: [x, y, z], size, color, flicker, vis, phase: Math.random() * 10 });
+  }
+
+  // Wall segment builder supporting Cutaway (H=6.6) AND Full Interior (H=10.0) cleanly!
+  const H_CUT = 6.6;
+  const H_FULL = 10.0;
+  function addWallSeg(x1, z1, x2, z2, thick, matName = 'plaster', yBase = 0, fullOnly = false) {
+    const dx = x2 - x1, dz = z2 - z1;
+    const len = Math.hypot(dx, dz);
+    if (len < 0.05) return;
+    const cx = (x1 + x2) * 0.5, cz = (z1 + z2) * 0.5;
+    const rotY = -Math.atan2(dz, dx);
+    if (fullOnly) {
+      addBox(cx, yBase + (H_FULL - yBase) * 0.5, cz, len, H_FULL - yBase, thick, matName, { rotY, vis: 'fullOnly' });
+      return;
+    }
+    // Lower cutaway section (always visible)
+    const hLow = Math.max(0, H_CUT - yBase);
+    if (hLow > 0.02) {
+      addBox(cx, yBase + hLow * 0.5, cz, len, hLow, thick, matName, { rotY, vis: 'always' });
+      // Crisp teakwood baseboard skirting for real interior floor-wall definition
+      if (yBase === 0 && matName === 'plaster') {
+        addBox(cx, 0.14, cz, len + 0.02, 0.28, thick + 0.06, 'darkTeak', { rotY, vis: 'always', castShadow: false });
+      }
+      // Crisp plaster top cap visible in Cutaway mode
+      addBox(cx, H_CUT + 0.02, cz, len + 0.01, 0.05, thick + 0.01, 'wallCap', { rotY, vis: 'cutawayOnly', castShadow: false });
+    }
+    // Upper section from H_CUT to H_FULL (only visible in Full Interior mode)
+    const hHigh = H_FULL - Math.max(H_CUT, yBase);
+    if (hHigh > 0.02) {
+      addBox(cx, Math.max(H_CUT, yBase) + hHigh * 0.5, cz, len, hHigh, thick, matName, { rotY, vis: 'fullOnly' });
+    }
+  }
+
+  // Wall with openings: openings = [{ t0, t1, y0, y1, type: 'door'|'window'|'slider'|'open' }] (t in feet along wall)
+  function addWallWithOpenings(x1, z1, x2, z2, thick, openings = [], matName = 'plaster') {
+    const dx = x2 - x1, dz = z2 - z1;
+    const len = Math.hypot(dx, dz);
+    const ux = dx / len, uz = dz / len;
+    const rotY = -Math.atan2(dz, dx);
+    const sorted = [...openings].sort((a, b) => a.t0 - b.t0);
+    let cur = 0;
+    const pt = (t) => [x1 + ux * t, z1 + uz * t];
+
+    for (const op of sorted) {
+      if (op.t0 > cur + 0.02) {
+        const [ax, az] = pt(cur), [bx, bz] = pt(op.t0);
+        addWallSeg(ax, az, bx, bz, thick, matName, 0);
+      }
+      const [ax, az] = pt(op.t0), [bx, bz] = pt(op.t1);
+      const ow = op.t1 - op.t0;
+      const ox = (ax + bx) * 0.5, oz = (az + bz) * 0.5;
+      // Below sill
+      if (op.y0 > 0.02) {
+        addBox(ox, op.y0 * 0.5, oz, ow, op.y0, thick, matName, { rotY });
+      }
+      // Lintel above opening (shown in fullOnly or if below H_CUT)
+      if (op.y1 < H_CUT) {
+        addBox(ox, (op.y1 + H_CUT) * 0.5, oz, ow, H_CUT - op.y1, thick, matName, { rotY });
+        addBox(ox, H_CUT + 0.02, oz, ow + 0.01, 0.05, thick + 0.01, 'wallCap', { rotY, vis: 'cutawayOnly', castShadow: false });
+      }
+      if (op.y1 < H_FULL) {
+        const yBot = Math.max(op.y1, H_CUT);
+        if (H_FULL > yBot + 0.02) {
+          addBox(ox, (yBot + H_FULL) * 0.5, oz, ow, H_FULL - yBot, thick, matName, { rotY, vis: 'fullOnly' });
+        }
+      }
+      // Architectural Frames & Glass
+      if (op.type === 'slider' || op.type === 'window') {
+        const fh = op.y1 - op.y0;
+        const fc = op.y0 + fh * 0.5;
+        // Black anodized frame
+        addBox(ox, op.y0 + 0.07, oz, ow, 0.14, thick * 0.65, 'darkMetal', { rotY });
+        addBox(ox, op.y1 - 0.07, oz, ow, 0.14, thick * 0.65, 'darkMetal', { rotY });
+        addBox(ax + ux * 0.07, fc, az + uz * 0.07, 0.14, fh, thick * 0.65, 'darkMetal', { rotY });
+        addBox(bx - ux * 0.07, fc, bz - uz * 0.07, 0.14, fh, thick * 0.65, 'darkMetal', { rotY });
+        addBox(ox, fc, oz, 0.10, fh, thick * 0.45, 'darkMetal', { rotY }); // center mullion
+        // Glass pane
+        addBox(ox, fc, oz, ow - 0.24, fh - 0.24, 0.05, 'glass', { rotY, castShadow: false });
+        // Sheer ivory curtains inside windows/sliders
+        if (op.curtains) {
+          const nx = -uz * op.curtains, nz = ux * op.curtains;
+          const cw = Math.min(1.15, ow * 0.26);
+          addBox(ax + ux*(cw*0.45) + nx*0.42, (op.y1)*0.5, az + uz*(cw*0.45) + nz*0.42, cw, op.y1, 0.18, 'curtain', { rotY, castShadow: false });
+          addBox(bx - ux*(cw*0.45) + nx*0.42, (op.y1)*0.5, bz - uz*(cw*0.45) + nz*0.42, cw, op.y1, 0.18, 'curtain', { rotY, castShadow: false });
+        }
+      } else if (op.type === 'door') {
+        const fh = op.y1;
+        // Carved teak door frame jambs
+        addBox(ax + ux*0.08, fh*0.5, az + uz*0.08, 0.16, fh, thick + 0.08, 'darkTeak', { rotY });
+        addBox(bx - ux*0.08, fh*0.5, bz - uz*0.08, 0.16, fh, thick + 0.08, 'darkTeak', { rotY });
+        addBox(ox, fh - 0.08, oz, ow, 0.16, thick + 0.08, 'darkTeak', { rotY });
+        // Hinged teak door leaf (slightly open for natural walkthrough feel!)
+        if (op.leaf !== false) {
+          const dw = ow - 0.28;
+          const angle = rotY + (op.swing || 0.72);
+          const hx = op.hingeEnd ? bx - ux*0.14 : ax + ux*0.14;
+          const hz = op.hingeEnd ? bz - uz*0.14 : az + uz*0.14;
+          const dir = op.hingeEnd ? -1 : 1;
+          const lcx = hx + Math.cos(-angle) * (dw * 0.5) * dir;
+          const lcz = hz + Math.sin(-angle) * (dw * 0.5) * dir;
+          addBox(lcx, fh*0.5, lcz, dw, fh - 0.14, 0.14, 'teak', { rotY: angle });
+          // Brass handle
+          const hdx = hx + Math.cos(-angle) * (dw * 0.85) * dir;
+          const hdz = hz + Math.sin(-angle) * (dw * 0.85) * dir;
+          addBox(hdx, 3.1, hdz, 0.28, 0.08, 0.28, 'brass', { rotY: angle });
+        }
+      }
+      cur = op.t1;
+    }
+    if (cur < len - 0.02) {
+      const [ax, az] = pt(cur), [bx, bz] = pt(len);
+      addWallSeg(ax, az, bx, bz, thick, matName, 0);
+    }
+  }
+
+  // =========================================================================
+  // 7. FLOOR SLABS, ARCHITECTURAL SHELL & BALCONIES (EXACT FLAT 006 LAYOUT)
+  // =========================================================================
+  // Reference coordinates (ft):
+  // West interior: X=0.65 | Div1: X=12.65..13.05 | Common Toilet West: X=21.45
+  // Top Bed/Kitchen Div: X=24.05..24.45 | Master/Toilet2 Div: X=25.55..25.95 | East interior: X=30.45
+  // North Balcony: Z=0..5.0 | Top Bed & Kitchen: Z=5.65..17.65 | Dining: Z=18.05..26.55
+  // Left Bed: Z=14.55..26.55 | Drawing: Z=26.95..42.95 | Common Toilet: Z=26.95..31.45
+  // Master Bed: Z=31.85..42.95 | En-suite Toilet: Z=31.85..38.85 | SE Balcony: Z=39.35..45.35
+
+  // Studio architectural ground pedestal (soft infinite floor shadow catcher)
+  addBox(17.5, -0.82, 23.0, 95, 0.1, 95, 'wallCap', { castShadow: false });
+
+  // Main structural concrete base slab under apartment
+  addBox(15.55, -0.40, 29.0, 31.4, 0.72, 29.5, 'slabEdge'); // Lower main body
+  addBox(21.85, -0.40, 11.6, 18.8, 0.72, 13.5, 'slabEdge'); // Upper Top Bed + Kitchen body
+  addBox(6.5,   -0.40, 20.5, 13.0, 0.72, 12.8, 'slabEdge'); // Left Bedroom body
+
+  // --- INTERIOR FLOORS (Cream Satvario Italian Marble) ---
+  addBox(6.65,  -0.02, 34.95, 12.2, 0.06, 16.2, 'marble'); // Drawing 12'0" x 16'0"
+  addBox(6.65,  -0.02, 20.55, 12.2, 0.06, 12.2, 'marble'); // Left Bedroom 12'0" x 12'0"
+  addBox(18.55, -0.02, 11.65, 11.2, 0.06, 12.2, 'marble'); // Top Bedroom 11'0" x 12'0"
+  addBox(27.45, -0.02, 11.65,  6.2, 0.06, 12.2, 'marble'); // Kitchen 6'0" x 12'0"
+  addBox(21.75, -0.02, 22.30, 17.6, 0.06,  8.8, 'marble'); // Dining 17'5" x 8'6"
+  addBox(17.15, -0.02, 29.20,  8.8, 0.06,  5.6, 'marble'); // Central Hallway Connector
+  addBox(19.30, -0.02, 37.40, 12.7, 0.06, 11.3, 'marble'); // Master Bedroom 12'6" x 11'0"
+
+  // Recessed Wardrobe Niche Floors
+  addBox(3.05,  -0.02, 13.50, 4.9, 0.06, 2.2, 'teak'); // Left Bed NW Wardrobe Floor
+  addBox(11.65, -0.02,  7.75, 2.1, 0.06, 5.1, 'teak'); // Top Bed West Wardrobe Floor
+
+  // --- BATHROOM FLOORS (Matte Grey Stone Tiles) ---
+  addBox(25.95, -0.02, 29.20, 9.1, 0.06, 4.6, 'bathTile'); // Common Toilet 9'0" x 4'6"
+  addBox(28.20, -0.02, 35.35, 4.6, 0.06, 7.1, 'bathTile'); // En-Suite Toilet 4'6" x 7'0"
+
+  // --- BALCONY WOODEN PLANK DECKS ---
+  // North 5'0" Wide Balcony (X=5.0..34.85, Z=0.0..5.2)
+  addBox(19.92, -0.40, 2.60, 30.0, 0.68, 5.4, 'slabEdge');
+  addBox(19.92, -0.04, 2.60, 29.8, 0.06, 5.2, 'deck');
+  // North-West Terrace Nook (X=5.0..12.65, Z=5.0..14.4)
+  addBox(8.82,  -0.40, 9.70,  7.8, 0.68, 9.5, 'slabEdge');
+  addBox(8.82,  -0.04, 9.70,  7.65,0.06, 9.4, 'deck');
+  // East 3'6" Wide Balcony (X=30.9..34.85, Z=5.0..26.95)
+  addBox(32.88, -0.40, 15.98, 4.1, 0.68, 22.1, 'slabEdge');
+  addBox(32.88, -0.04, 15.98, 3.95,0.06, 21.95,'deck');
+  // South-East 8'0" x 6'0" Master Balcony (X=25.55..33.65, Z=39.25..45.35)
+  addBox(29.60, -0.40, 42.30, 8.3, 0.68, 6.2, 'slabEdge');
+  addBox(29.60, -0.04, 42.30, 8.1, 0.06, 6.0, 'deck');
+
+  // --- BALCONY FRAMELESS GLASS RAILINGS & BRONZE HANDRAILS ---
+  function addRailing(x1, z1, x2, z2) {
+    const dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz);
+    const cx = (x1+x2)*0.5, cz = (z1+z2)*0.5, rotY = -Math.atan2(dz, dx);
+    addBox(cx, 0.16, cz, len, 0.34, 0.24, 'slabEdge', { rotY });
+    addBox(cx, 1.85, cz, len - 0.1, 3.05, 0.06, 'glass', { rotY, castShadow: false });
+    addBox(cx, 3.40, cz, len + 0.06, 0.12, 0.16, 'darkMetal', { rotY });
+    const posts = Math.max(2, Math.round(len / 4.2) + 1);
+    for (let i = 0; i < posts; i++) {
+      const t = i / (posts - 1);
+      addBox(x1 + dx*t, 1.72, z1 + dz*t, 0.10, 3.38, 0.10, 'darkMetal');
+    }
+  }
+  addRailing(5.08, 0.12, 34.78, 0.12);   // North balcony railing
+  addRailing(5.08, 0.12, 5.08, 12.15);   // West edge of NW nook railing
+  addRailing(34.78, 0.12, 34.78, 26.85); // East balcony railing
+  addRailing(31.05, 26.85, 34.78, 26.85);// South end of East balcony
+  addRailing(25.75, 45.25, 33.55, 45.25);// SE balcony South railing
+  addRailing(33.55, 39.35, 33.55, 45.25);// SE balcony East railing
+  addRailing(30.95, 39.35, 33.55, 39.35);// SE balcony North return
+  addWallSeg(25.70, 43.0, 25.70, 45.30, 0.45, 'exterior'); // SE Balcony West stub
+
+  // --- ARCHITECTURAL WALLS (EXACT DOORS, WINDOWS, SLIDERS, ALCOVES) ---
+  // 1. West Exterior Wall (Drawing + Left Bedroom)
+  addWallSeg(0.32, 12.15, 0.32, 43.55, 0.65, 'plaster');
+  // 2. South Exterior Wall (Drawing Main Entrance + Master Bedroom South Window)
+  addWallWithOpenings(0.0, 43.28, 25.85, 43.28, 0.65, [
+    { t0: 0.90, t1: 4.35, y0: 0, y1: 7.4, type: 'door', swing: 0.72 }, // Main Entrance FLAT 006 (swings inward!)
+    { t0: 21.1, t1: 25.2, y0: 2.2, y1: 7.2, type: 'window', curtains: -1 } // Master Bed South Window
+  ]);
+  // 3. Left Bedroom North Wall + Recessed NW Wardrobe Enclosure
+  addWallSeg(0.0, 12.20, 5.55, 12.20, 0.50, 'plaster'); // Wardrobe back wall
+  addWallSeg(5.45, 12.20, 5.45, 14.55, 0.45, 'plaster'); // Wardrobe right wall
+  addWallWithOpenings(5.30, 14.32, 12.85, 14.32, 0.55, [
+    { t0: 0.6, t1: 5.8, y0: 0, y1: 7.2, type: 'slider', curtains: 1 } // Left Bed -> NW Balcony Slider
+  ]);
+  // 4. Top Bedroom & Kitchen North Exterior Wall
+  addWallWithOpenings(10.55, 5.32, 31.10, 5.32, 0.65, [
+    { t0: 3.1, t1: 5.5, y0: 0, y1: 7.2, type: 'slider', curtains: 1 },  // Top Bed Balcony Access
+    { t0: 7.0, t1: 11.4, y0: 0, y1: 7.2, type: 'slider', curtains: 1 }, // Top Bed North Slider
+    { t0: 14.8, t1: 18.6, y0: 3.1, y1: 6.8, type: 'window' }            // Kitchen North Window over Sink
+  ]);
+  // 5. Top Bedroom West Wall + Recessed Wardrobe Alcove
+  addWallSeg(10.72, 5.32, 10.72, 10.45, 0.50, 'plaster'); // Wardrobe back wall
+  addWallSeg(10.55, 10.35, 13.05, 10.35, 0.45, 'plaster'); // Wardrobe south wall
+  addWallSeg(12.85, 10.35, 12.85, 14.55, 0.45, 'plaster'); // Wall between NW Balcony & Top Bed
+  // 6. East Exterior Wall (Kitchen + Dining + Common Toilet + En-suite Toilet)
+  addWallWithOpenings(30.78, 5.32, 30.78, 39.35, 0.65, [
+    { t0: 6.0,  t1: 10.2, y0: 3.2, y1: 6.8, type: 'window' },            // Kitchen East Window
+    { t0: 13.4, t1: 20.4, y0: 0,   y1: 7.2, type: 'slider', curtains: -1 },// Dining -> East Balcony Slider
+    { t0: 22.8, t1: 25.0, y0: 4.5, y1: 6.6, type: 'window' },            // Common Toilet Ventilator
+    { t0: 28.4, t1: 30.6, y0: 4.5, y1: 6.6, type: 'window' }             // En-Suite Toilet Ventilator
+  ]);
+
+  // --- INTERIOR PARTITION WALLS ---
+  // Partition 1: Left Bed / Top Bed & Dining (X=12.85, Z=14.32..26.75; door at South end Z=22.6..25.8)
+  addWallWithOpenings(12.85, 14.32, 12.85, 26.75, 0.42, [
+    { t0: 8.2, t1: 11.5, y0: 0, y1: 7.0, type: 'door', swing: -0.75 } // Left Bedroom Door
+  ]);
+  // Partition 2: Left Bed / Drawing (Z=26.75, X=0.32..13.05)
+  addWallSeg(0.32, 26.75, 13.05, 26.75, 0.42, 'plaster');
+  // Partition 3: Drawing / Master Bedroom (X=12.85, Z=31.65..43.28)
+  addWallSeg(12.85, 31.65, 12.85, 43.28, 0.42, 'plaster');
+  // Partition 4: Top Bedroom South Wall (Z=17.85, X=12.85..24.45; door at West side X=13.1..16.2)
+  addWallWithOpenings(12.85, 17.85, 24.45, 17.85, 0.42, [
+    { t0: 0.35, t1: 3.45, y0: 0, y1: 7.0, type: 'door', swing: -0.78 } // Top Bedroom Door
+  ]);
+  // Partition 5: Top Bedroom / Kitchen (X=24.25, Z=5.32..17.85)
+  addWallSeg(24.25, 5.32, 24.25, 17.85, 0.42, 'plaster');
+  // Partition 6: Kitchen South Stub Wall (Z=17.85, X=27.6..30.78, open archway X=24.45..27.6)
+  addWallSeg(27.55, 17.85, 30.78, 17.85, 0.42, 'plaster');
+  // Partition 7: Common Toilet North Wall (Z=26.75, X=21.25..30.78)
+  addWallSeg(21.25, 26.75, 30.78, 26.75, 0.42, 'plaster');
+  // Partition 8: Common Toilet West Wall (X=21.25, Z=26.75..31.65; door at North side Z=27.0..29.6)
+  addWallWithOpenings(21.25, 26.75, 21.25, 31.65, 0.42, [
+    { t0: 0.25, t1: 2.85, y0: 0, y1: 6.8, type: 'door', swing: 0.65 } // Common Toilet Door (swings inward!)
+  ]);
+  // Partition 9: Common Toilet South Wall / Master Bed North Wall (Z=31.65, X=12.85..30.78; Master door X=13.1..16.2)
+  addWallWithOpenings(12.85, 31.65, 30.78, 31.65, 0.42, [
+    { t0: 0.35, t1: 3.45, y0: 0, y1: 7.0, type: 'door', swing: 0.72 } // Master Bedroom Door
+  ]);
+  // Partition 10: Master Bed / En-Suite Toilet & SE Balcony (X=25.75, Z=31.65..43.28)
+  addWallWithOpenings(25.75, 31.65, 25.75, 43.28, 0.42, [
+    { t0: 4.0, t1: 6.7, y0: 0, y1: 6.8, type: 'door', swing: -0.68 },   // En-Suite Toilet Door
+    { t0: 7.75, t1: 11.2, y0: 0, y1: 7.2, type: 'slider', curtains: -1 } // Master Bed -> SE Balcony Slider
+  ]);
+  // Partition 11: En-Suite Toilet South Exterior Wall (Z=39.10, X=25.75..30.78)
+  addWallSeg(25.75, 39.10, 30.78, 39.10, 0.50, 'plaster');
+
+  // =========================================================================
+  // 8. FULL POP FALSE CEILING & RECESSED COVE LIGHTS (Full Interior Mode)
+  // =========================================================================
+  // Ceiling slab covers interior rooms only (vis: 'fullOnly')
+  addBox(6.65,  H_FULL + 0.12, 34.95, 12.6, 0.24, 16.6, 'plaster', { vis: 'fullOnly' });
+  addBox(6.65,  H_FULL + 0.12, 20.55, 12.6, 0.24, 12.6, 'plaster', { vis: 'fullOnly' });
+  addBox(21.75, H_FULL + 0.12, 11.65, 18.2, 0.24, 12.6, 'plaster', { vis: 'fullOnly' });
+  addBox(21.75, H_FULL + 0.12, 22.30, 18.2, 0.24,  9.2, 'plaster', { vis: 'fullOnly' });
+  addBox(21.75, H_FULL + 0.12, 35.00, 18.2, 0.24, 16.8, 'plaster', { vis: 'fullOnly' });
+
+  function addPOPCove(cx, cz, w, d) {
+    const t = 1.15, h = 0.42, y = H_FULL - h * 0.5;
+    addBox(cx, y, cz - d/2 + t/2, w, h, t, 'plaster', { vis: 'fullOnly', castShadow: false });
+    addBox(cx, y, cz + d/2 - t/2, w, h, t, 'plaster', { vis: 'fullOnly', castShadow: false });
+    addBox(cx - w/2 + t/2, y, cz, t, h, d - t*2, 'plaster', { vis: 'fullOnly', castShadow: false });
+    addBox(cx + w/2 - t/2, y, cz, t, h, d - t*2, 'plaster', { vis: 'fullOnly', castShadow: false });
+    // Warm recessed cove LED perimeter glow
+    const iw = w - t*2, id = d - t*2, gy = H_FULL - 0.12;
+    addBox(cx, gy, cz - id/2 + 0.04, iw, 0.08, 0.08, 'coveGlow', { vis: 'fullOnly', castShadow: false });
+    addBox(cx, gy, cz + id/2 - 0.04, iw, 0.08, 0.08, 'coveGlow', { vis: 'fullOnly', castShadow: false });
+    addBox(cx - iw/2 + 0.04, gy, cz, 0.08, 0.08, id, 'coveGlow', { vis: 'fullOnly', castShadow: false });
+    addBox(cx + iw/2 - 0.04, gy, cz, 0.08, 0.08, id, 'coveGlow', { vis: 'fullOnly', castShadow: false });
+  }
+  addPOPCove(6.65, 34.95, 11.4, 14.8); // Drawing Room POP Cove
+  addPOPCove(21.75, 22.30, 16.4, 7.8); // Dining & Mandir POP Cove
+  addPOPCove(19.30, 37.40, 11.6, 10.2);// Master Bedroom POP Cove
+  addPOPCove(6.65, 20.55, 11.2, 11.2); // Left Bedroom POP Cove
+  addPOPCove(18.55, 11.65, 10.2, 11.2);// Top Bedroom POP Cove
+
+  // =========================================================================
+  // 9. INDIAN DEVOTIONAL & LUXURY FURNITURE HELPERS
+  // =========================================================================
+  function addBrassUrli(x, z, scale = 1.0, y = 0) {
+    addPart(GEO.urli, x, y, z, 1.35*scale, 0.95*scale, 1.35*scale, 'brass');
+    addPart(GEO.cyl, x, y + 0.34*scale, z, 1.08*scale, 0.04*scale, 1.08*scale, 'water', { castShadow: false });
+    // Floating saffron & yellow marigold blooms
+    const petals = [[0,0],[0.26,0.12],[-0.24,0.18],[0.15,-0.25],[-0.18,-0.22],[0.02,0.28]];
+    petals.forEach(([px, pz], idx) => {
+      addPart(GEO.sphere, x + px*scale, y + 0.40*scale, z + pz*scale, 0.18*scale, 0.11*scale, 0.18*scale, idx%2===0?'marigold':'marigoldY');
+    });
+    addContactShadow(x, z, 1.5*scale, 1.5*scale, 0.28, y + 0.012);
+  }
+
+  function addSamaiLamp(x, z, height = 3.2) {
+    const s = height / 2.48;
+    addPart(GEO.samai, x, 0, z, s*0.85, s, s*0.85, 'brass');
+    addGlow(x, height * 0.85, z, 0.85, [1.0, 0.72, 0.24], 1.2);
+    addContactShadow(x, z, 0.9, 0.9, 0.26);
+  }
+
+  function addFramedArt(x, y, z, w, h, rotY = 0, matName = 'pichwai') {
+    const f = 0.14;
+    addBox(x, y, z, w + f*2, h + f*2, 0.10, 'brass', { rotY });
+    addBox(x, y, z, w + f*0.7, h + f*0.7, 0.12, 'darkTeak', { rotY });
+    const nx = Math.sin(rotY) * 0.075, nz = Math.cos(rotY) * 0.075;
+    addBox(x + nx, y, z + nz, w, h, 0.04, matName, { rotY, castShadow: false });
+  }
+
+  function addPottedPlant(x, z, type = 'palm', potMat = 'terracotta', scale = 1.0, y = 0) {
+    addPart(GEO.pot, x, y, z, 0.95*scale, 1.05*scale, 0.95*scale, potMat);
+    addContactShadow(x, z, 1.2*scale, 1.2*scale, 0.28, y + 0.014);
+    if (type === 'palm') {
+      for (let i = 0; i < 9; i++) {
+        const a = (i / 9) * Math.PI * 2 + 0.2;
+        const tilt = 0.35 + (i % 3) * 0.22;
+        const fh = (1.8 + (i % 3) * 0.45) * scale;
+        const fx = x + Math.cos(a) * 0.42 * scale;
+        const fz = z + Math.sin(a) * 0.42 * scale;
+        addPart(GEO.cushion, fx, y + (0.95 + fh*0.42)*scale, fz, 0.38*scale, fh, 0.14*scale, 'foliage', { rotY: -a, rotZ: tilt });
+      }
+    } else if (type === 'marigold') {
+      for (let i = 0; i < 7; i++) {
+        const a = (i / 7) * Math.PI * 2;
+        addPart(GEO.sphere, x + Math.cos(a)*0.30*scale, y + 1.15*scale, z + Math.sin(a)*0.30*scale, 0.45*scale, 0.42*scale, 0.45*scale, 'foliage');
+        addPart(GEO.sphere, x + Math.cos(a)*0.26*scale, y + (1.42 + (i%2)*0.14)*scale, z + Math.sin(a)*0.26*scale, 0.24*scale, 0.20*scale, 0.24*scale, i%2===0?'marigold':'marigoldY');
+      }
+      addPart(GEO.sphere, x, y + 1.56*scale, z, 0.28*scale, 0.24*scale, 0.28*scale, 'marigold');
+    }
+  }
+
+  function addLotusChandelier(cx, cz, yCeil = H_FULL) {
+    const y = yCeil - 2.25;
+    addPart(GEO.cyl, cx, y + 0.45, cz, 0.08, 1.85, 0.08, 'brass', { vis: 'fullOnly', castShadow: false });
+    addPart(GEO.cyl, cx, yCeil - 0.16, cz, 0.55, 0.16, 0.55, 'brass', { vis: 'fullOnly', castShadow: false });
+    // Tiered brass lotus petals
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2;
+      addPart(GEO.cushion, cx + Math.cos(a)*0.62, y + 0.12, cz + Math.sin(a)*0.62, 0.52, 0.65, 0.16, 'brass', { rotY: -a + Math.PI/2, rotX: 0.58, vis: 'fullOnly', castShadow: false });
+    }
+    addPart(GEO.sphere, cx, y + 0.05, cz, 0.72, 0.45, 0.72, 'lampGlow', { vis: 'fullOnly', castShadow: false });
+    addGlow(cx, y - 0.1, cz, 1.45, [1.0, 0.80, 0.42], 0.12, 'fullOnly');
+  }
+
+  function addCeilingFan(cx, cz, yCeil = H_FULL) {
+    const y = yCeil - 1.35;
+    addPart(GEO.cyl, cx, y + 0.25, cz, 0.09, 1.10, 0.09, 'brass', { vis: 'fullOnly', castShadow: false });
+    addPart(GEO.cyl, cx, y, cz, 0.65, 0.26, 0.65, 'brass', { vis: 'fullOnly', castShadow: false });
+    const blades = [];
+    for (let i = 0; i < 4; i++) {
+      const item = addBox(cx, y + 0.05, cz, 2.2, 0.06, 0.36, 'darkTeak', { vis: 'fullOnly', castShadow: false });
+      blades.push({ item, idx: i });
+    }
+    animFans.push({ cx, y: y + 0.05, cz, blades });
+  }
+
+  // Reusable Luxury Carved Teak Bed + Bedding + Brocade Runner + 2 Nightstands + Glowing Brass Lamps
+  function addIndianBed(cx, cz, rotY, bedW = 6.0, bedL = 6.8, artMat = 'pichwai') {
+    // Local coords: headboard at -Z, foot at +Z; rotate by rotY around (cx, cz)
+    const pt = (lx, lz) => {
+      const c = Math.cos(rotY), s = Math.sin(rotY);
+      return [cx + lx*c + lz*s, cz - lx*s + lz*c];
+    };
+    // Bedroom Mandala Rug under bed
+    const [rx, rz] = pt(0, 0.8);
+    addBox(rx, 0.025, rz, bedW + 3.0, 0.04, bedL + 1.8, 'bedRug', { rotY, castShadow: false });
+    addContactShadow(cx, cz, bedW + 0.5, bedL + 0.5, 0.34);
+
+    // Carved teak bed frame & legs
+    addBox(cx, 0.65, cz, bedW + 0.25, 0.68, bedL + 0.25, 'teak', { rotY });
+    // Carved headboard with brass accent trim
+    const [hx, hz] = pt(0, -bedL * 0.5 - 0.10);
+    addBox(hx, 2.05, hz, bedW + 0.45, 3.65, 0.28, 'darkTeak', { rotY });
+    addBox(hx, 3.85, hz, bedW + 0.55, 0.14, 0.34, 'brass', { rotY });
+    // Plush mattress + ivory linen duvet
+    addBox(cx, 1.38, cz + 0.02, bedW - 0.1, 0.85, bedL - 0.1, 'ivoryLinen', { rotY });
+    const [dx, dz] = pt(0, 0.55);
+    addPart(GEO.cushion, dx, 1.56, dz, bedW + 0.12, 0.80, bedL * 0.78, 'creamSilk', { rotY });
+    // Gold-saffron Banarasi brocade bed runner across foot
+    const [bx, bz] = pt(0, bedL * 0.26);
+    addBox(bx, 1.82, bz, bedW + 0.16, 0.35, 1.55, 'brocade', { rotY });
+    // 2 Cream pillows + 2 Embroidered Saffron/Brocade Accent Cushions
+    [-1.45, 1.45].forEach((px) => {
+      const [p1x, p1z] = pt(px, -bedL*0.36);
+      addPart(GEO.cushion, p1x, 2.05, p1z, 2.3, 0.65, 1.25, 'ivoryLinen', { rotY, rotX: 0.25 });
+      const [p2x, p2z] = pt(px * 0.72, -bedL*0.24);
+      addPart(GEO.cushion, p2x, 2.02, p2z, 1.25, 0.75, 0.55, 'brocade', { rotY, rotX: 0.22 });
+    });
+    // Twin Teak Nightstands + Glowing Brass Bedside Lamps
+    [-bedW*0.5 - 1.15, bedW*0.5 + 1.15].forEach((nx) => {
+      const [tx, tz] = pt(nx, -bedL*0.36);
+      addBox(tx, 0.95, tz, 1.65, 1.85, 1.55, 'darkTeak', { rotY });
+      addBox(tx, 1.15, tz, 1.42, 0.08, 1.62, 'brass', { rotY });
+      addContactShadow(tx, tz, 1.85, 1.75, 0.28);
+      // Brass Bedside Lamp
+      addPart(GEO.lampBase, tx, 1.88, tz, 0.62, 0.75, 0.62, 'brass');
+      addPart(GEO.lampShade, tx, 2.52, tz, 0.92, 0.82, 0.92, 'lampGlow', { castShadow: false });
+      addGlow(tx, 2.88, tz, 0.65, [1.0, 0.76, 0.36], 0.08);
+    });
+    // Sacred Framed Art centered above headboard
+    const [ax, az] = pt(0, -bedL*0.5 - 0.28);
+    addFramedArt(ax, 5.15, az, 3.8, 2.35, rotY, artMat);
+  }
+
+  // =========================================================================
+  // 10. FURNISHING EVERY ROOM OF FLAT 006 (EXACT PLAN POSITIONS)
+  // =========================================================================
+
+  // === A. GRAND INDIAN HOME POOJA MANDIR (Dining North-Center Wall: X=19.8, Z=18.9) ===
+  {
+    const mx = 19.8, mz = 19.05;
+    addContactShadow(mx, mz + 0.1, 6.2, 2.9, 0.38);
+    // Stepped carved teak base cabinet with brass drawer pulls
+    addBox(mx, 0.82, mz, 5.4, 1.64, 2.15, 'darkTeak');
+    addBox(mx, 0.12, mz, 5.6, 0.24, 2.30, 'teak');
+    [-1.6, 0, 1.6].forEach(dx => {
+      addBox(mx + dx, 0.95, mz + 1.10, 1.35, 0.68, 0.08, 'teak');
+      addBox(mx + dx, 0.95, mz + 1.16, 0.34, 0.09, 0.08, 'brass');
+    });
+    // Elevated White Makrana Marble Altar Plinth (2 steps)
+    addBox(mx, 1.74, mz, 5.2, 0.22, 2.05, 'marble');
+    addBox(mx, 2.05, mz - 0.15, 3.3, 0.42, 1.42, 'marble');
+
+    // Backlit Golden CNC Lotus Jali Backdrop Panel (Crisp Warm Glow!)
+    addBox(mx, 4.18, mz - 0.88, 4.45, 4.25, 0.14, 'mandirJali', { castShadow: false });
+    addBox(mx, 4.18, mz - 0.96, 4.85, 4.65, 0.12, 'darkTeak');
+
+    // 4 Turned Carved Teak Temple Pillars
+    [[-2.25, 0.80], [2.25, 0.80], [-2.25, -0.78], [2.25, -0.78]].forEach(([px, pz]) => {
+      addPart(GEO.pillar, mx + px, 1.85, mz + pz, 0.44, 4.45, 0.44, 'teak');
+      addPart(GEO.cyl, mx + px, 1.86, mz + pz, 0.52, 0.14, 0.52, 'brass');
+      addPart(GEO.cyl, mx + px, 6.18, mz + pz, 0.52, 0.14, 0.52, 'brass');
+    });
+
+    // Ornate Carved Temple Torana Arch & Multi-Tiered Shikhara Canopy
+    addBox(mx, 6.42, mz, 5.65, 0.44, 2.45, 'darkTeak');
+    addBox(mx, 6.22, mz + 1.12, 4.85, 0.24, 0.16, 'brass');
+    addBox(mx, 6.82, mz, 4.75, 0.38, 2.05, 'teak');
+    addBox(mx, 7.18, mz, 3.65, 0.34, 1.55, 'darkTeak');
+    addBox(mx, 7.48, mz, 2.35, 0.28, 1.05, 'teak');
+    // 3 Gleaming Brass Kalash Spire Finials atop the Shikhara
+    [-1.25, 0, 1.25].forEach((kx, i) => {
+      const ks = i === 1 ? 0.65 : 0.45;
+      addPart(GEO.kalash, mx + kx, i === 1 ? 7.62 : 7.35, mz, ks, ks * 1.45, ks, 'brass');
+    });
+
+    // Sculpted Antique Brass Lord Ganesha Murti (Centerpiece on Marble Plinth)
+    const gy = 2.26;
+    addPart(GEO.cyl, mx, gy, mz - 0.15, 1.48, 0.22, 1.15, 'brass'); // Stepped Lotus Pedestal
+    addPart(GEO.cushion, mx, gy + 0.34, mz - 0.12, 1.15, 0.34, 0.72, 'brass'); // Crossed Seated Legs
+    addPart(GEO.sphere, mx, gy + 0.78, mz - 0.12, 0.86, 0.78, 0.72, 'brass'); // Torso
+    // Graceful Blessing Arms
+    addPart(GEO.cushion, mx - 0.54, gy + 0.90, mz - 0.06, 0.24, 0.55, 0.24, 'brass', { rotZ: 0.42 });
+    addPart(GEO.cushion, mx + 0.54, gy + 0.90, mz - 0.06, 0.24, 0.55, 0.24, 'brass', { rotZ: -0.42 });
+    addPart(GEO.sphere, mx, gy + 1.38, mz - 0.12, 0.56, 0.56, 0.54, 'brass'); // Head
+    addPart(GEO.kalash, mx, gy + 1.62, mz - 0.12, 0.40, 0.56, 0.40, 'brass'); // Ornate Crown (Mukut)
+    addPart(GEO.cushion, mx, gy + 1.16, mz + 0.18, 0.16, 0.44, 0.20, 'brass', { rotX: 0.28 }); // Trunk
+    [-0.38, 0.38].forEach(ex => addPart(GEO.cushion, mx + ex, gy + 1.36, mz - 0.15, 0.30, 0.46, 0.10, 'brass')); // Ears
+    // Upright Sculpted Brass Prabhavali (Vertical Ornate Halo Arch behind Ganesha!)
+    addPart(GEO.cyl, mx, gy + 1.25, mz - 0.48, 1.62, 0.10, 1.85, 'brass', { rotX: Math.PI * 0.5 });
+    addPart(GEO.kalash, mx, gy + 2.18, mz - 0.48, 0.24, 0.36, 0.24, 'brass'); // Prabhavali Crest
+
+    // Flanking Sacred Copper Kalash + Cleanly Seated Altar Diyas (zero edge clipping!)
+    [-1.45, 1.45].forEach(kx => {
+      addPart(GEO.kalash, mx + kx, 1.85, mz + 0.10, 0.42, 0.60, 0.42, 'copper');
+      addPart(GEO.sphere, mx + kx, 2.46, mz + 0.10, 0.28, 0.26, 0.28, 'foliage');
+      addPart(GEO.urli, mx + kx * 0.85, 1.85, mz + 0.72, 0.30, 0.22, 0.30, 'brass');
+      addGlow(mx + kx * 0.85, 2.04, mz + 0.72, 0.46, [1.0, 0.68, 0.18], 1.4);
+    });
+    // Center Glowing Puja Diya safely seated on upper marble plinth
+    addPart(GEO.urli, mx, 2.26, mz + 0.34, 0.30, 0.22, 0.30, 'brass');
+    addGlow(mx, 2.46, mz + 0.34, 0.52, [1.0, 0.72, 0.20], 1.5);
+
+    // Hanging Brass Temple Bells (Ghanti) on chains
+    [-2.75, 2.75].forEach(bx => {
+      addPart(GEO.cyl, mx + bx, 5.2, mz + 0.75, 0.04, 4.8, 0.04, 'brass', { vis: 'fullOnly', castShadow: false });
+      addPart(GEO.bell, mx + bx, 4.55, mz + 0.75, 0.55, 0.68, 0.55, 'brass');
+    });
+    // Twin Tall Traditional Brass Samai Standing Lamps + Hammered Brass Marigold Urli
+    addSamaiLamp(mx - 3.35, mz + 0.75, 3.6);
+    addSamaiLamp(mx + 3.35, mz + 0.75, 3.6);
+    addBrassUrli(mx, mz + 1.85, 1.15);
+  }
+
+  // === B. DINING HALL (17'5" x 8'6" — 6-Seater Solid Teak Table on East Side) ===
+  {
+    const dx = 26.8, dz = 22.8;
+    addContactShadow(dx, dz, 6.8, 4.6, 0.30);
+    // Solid Teak Dining Table (5'8" x 3'2")
+    addBox(dx, 2.48, dz, 5.6, 0.20, 3.2, 'teak');
+    [[-2.4, -1.25], [2.4, -1.25], [-2.4, 1.25], [2.4, 1.25]].forEach(([lx, lz]) => {
+      addBox(dx + lx, 1.22, dz + lz, 0.24, 2.44, 0.24, 'darkTeak');
+    });
+    // Brass Dinnerware & Center Marigold Bowl on Dining Table
+    addBrassUrli(dx, dz, 0.52, 2.58);
+    [[-1.6, -0.9], [1.4, -0.9], [-1.6, 0.9], [1.4, 0.9], [-2.25, 0], [2.25, 0]].forEach(([px, pz]) => {
+      addPart(GEO.cyl, dx + px, 2.59, dz + pz, 0.68, 0.04, 0.68, 'brass');
+    });
+    // 6 Dining Chairs matching exact plan positions (2 North, 2 South, 1 West, 1 East)
+    function addDiningChair(cx, cz, rotY) {
+      const pt = (lx, lz) => [cx + lx*Math.cos(rotY) + lz*Math.sin(rotY), cz - lx*Math.sin(rotY) + lz*Math.cos(rotY)];
+      addBox(cx, 1.50, cz, 1.48, 0.16, 1.48, 'creamSilk', { rotY });
+      addBox(cx, 1.38, cz, 1.54, 0.14, 1.54, 'teak', { rotY });
+      [[-0.64,-0.64],[0.64,-0.64],[-0.64,0.64],[0.64,0.64]].forEach(([lx,lz]) => {
+        const [wx, wz] = pt(lx, lz);
+        addBox(wx, 0.70, wz, 0.14, 1.40, 0.14, 'darkTeak', { rotY });
+      });
+      const [bx, bz] = pt(0, -0.68);
+      addBox(bx, 2.38, bz, 1.48, 1.72, 0.16, 'teak', { rotY });
+      addBox(bx, 2.42, bz, 1.22, 1.32, 0.20, 'creamSilk', { rotY });
+      addContactShadow(cx, cz, 1.65, 1.65, 0.22);
+    }
+    addDiningChair(dx - 1.35, dz - 2.15, 0);
+    addDiningChair(dx + 1.35, dz - 2.15, 0);
+    addDiningChair(dx - 1.35, dz + 2.15, Math.PI);
+    addDiningChair(dx + 1.35, dz + 2.15, Math.PI);
+    addDiningChair(dx - 3.45, dz, Math.PI * 0.5);
+    addDiningChair(dx + 3.45, dz, -Math.PI * 0.5);
+
+    addLotusChandelier(dx, dz);
+  }
+
+  // === C. DRAWING ROOM (12'0" x 16'0" — FLAT 006) ===
+  {
+    // Main Entrance Marigold & Mango-Leaf Toran Garland over South-West Door (X=2.6, Z=42.8)
+    for (let i = 0; i < 11; i++) {
+      const t = i / 10;
+      const gx = 0.95 + t * 3.35;
+      const gy = 7.22 - Math.sin(t * Math.PI) * 0.55;
+      addPart(GEO.sphere, gx, gy, 42.82, 0.24, 0.24, 0.22, i % 2 === 0 ? 'marigold' : 'marigoldY', { vis: 'fullOnly' });
+      if (i % 2 === 1) addPart(GEO.cushion, gx, gy - 0.18, 42.82, 0.14, 0.28, 0.08, 'foliage', { vis: 'fullOnly' });
+    }
+    // Welcome Foyer Brass Marigold Urli near Entrance
+    addBrassUrli(3.9, 40.8, 0.92);
+
+    // West Wall Carved Teak Fluted TV & Sacred Display Unit (X=0.7..2.1, Z=30.8..38.0)
+    addBox(0.82, 3.8, 34.4, 0.20, 6.6, 7.2, 'teak'); // Fluted teak backing panel
+    for (let fl = 0; fl < 16; fl++) {
+      addBox(0.95, 3.8, 31.0 + fl * 0.44, 0.12, 6.4, 0.14, 'darkTeak');
+    }
+    addBox(1.52, 0.95, 34.4, 1.45, 1.85, 7.4, 'darkTeak'); // Lower teak console
+    addBox(1.58, 1.88, 34.4, 1.52, 0.10, 7.5, 'marble');   // Marble top
+    addContactShadow(1.6, 34.4, 1.8, 7.8, 0.34);
+    // Large Sleek Smart TV
+    addBox(1.06, 4.15, 34.4, 0.16, 2.75, 4.45, 'darkMetal');
+    addBox(1.15, 4.15, 34.4, 0.06, 2.55, 4.25, 'tvScreen');
+    // Flanking Illuminated Sacred Display Niches with Brass Idols/Kalash
+    [31.4, 37.4].forEach(nz => {
+      addBox(1.22, 3.2, nz, 0.62, 0.10, 1.15, 'brass');
+      addBox(1.22, 4.8, nz, 0.62, 0.10, 1.15, 'brass');
+      addPart(GEO.kalash, 1.25, 3.26, nz, 0.36, 0.56, 0.36, 'brass');
+      addPart(GEO.urli, 1.25, 4.86, nz, 0.38, 0.28, 0.38, 'brass');
+      addGlow(1.32, 3.85, nz, 0.55, [1.0, 0.78, 0.38], 0.2);
+    });
+
+    // Jaipuri Maroon & Gold Mandala Carpet centered under Coffee Table & Sofa
+    addBox(8.05, 0.025, 36.8, 6.2, 0.04, 8.2, 'jaipuriRug', { castShadow: false });
+
+    // Solid Teak Coffee Table (exact plan position: X=7.7, Z=36.6)
+    addBox(7.75, 1.38, 36.6, 2.25, 0.18, 4.15, 'teak');
+    addBox(7.75, 0.55, 36.6, 1.95, 0.12, 3.75, 'darkTeak');
+    [[-0.95,-1.85],[0.95,-1.85],[-0.95,1.85],[0.95,1.85]].forEach(([lx,lz]) => {
+      addBox(7.75+lx, 0.70, 36.6+lz, 0.22, 1.36, 0.22, 'darkTeak');
+    });
+    addPart(GEO.urli, 7.75, 1.48, 36.2, 0.52, 0.34, 0.52, 'brass'); // Brass centerpiece on coffee table
+    addBox(7.75, 1.56, 37.4, 0.95, 0.18, 0.72, 'maroon'); // Art coffee-table book
+    addContactShadow(7.75, 36.6, 2.6, 4.5, 0.30);
+
+    // L-Shaped Plush Cream Silk Sofa Set (exact plan placement!)
+    // 3-Seater along East wall (X=10.9, Z=37.2, facing West)
+    addBox(11.15, 0.65, 37.1, 2.65, 0.72, 7.4, 'darkTeak'); // Base frame
+    addBox(12.22, 1.95, 37.1, 0.62, 2.35, 7.4, 'creamSilk'); // Backrest
+    addBox(11.15, 1.55, 33.55, 2.72, 1.45, 0.48, 'creamSilk'); // North armrest
+    [-2.25, 0, 2.25].forEach((sz, idx) => {
+      addPart(GEO.cushion, 10.95, 1.30, 37.1 + sz, 2.35, 0.72, 2.20, 'creamSilk');
+      addPart(GEO.cushion, 11.78, 2.15, 37.1 + sz, 0.68, 1.38, 2.08, 'creamSilk', { rotZ: -0.15 });
+      addPart(GEO.cushion, 11.42, 2.05, 37.1 + sz + (idx===1?0.2:-0.2), 0.42, 0.95, 0.95, idx%2===0 ? 'saffron' : 'brocade', { rotY: 0.2 });
+    });
+    addContactShadow(11.15, 37.1, 3.0, 7.8, 0.34);
+
+    // 2-Seater Loveseat along South wall (X=7.75, Z=41.55, facing North)
+    addBox(7.75, 0.65, 41.55, 4.4, 0.72, 2.55, 'darkTeak');
+    addBox(7.75, 1.95, 42.55, 4.4, 2.35, 0.60, 'creamSilk');
+    addBox(5.68, 1.55, 41.55, 0.48, 1.45, 2.62, 'creamSilk');
+    [-1.05, 1.05].forEach((sx, idx) => {
+      addPart(GEO.cushion, 7.75 + sx, 1.30, 41.35, 2.02, 0.72, 2.25, 'creamSilk');
+      addPart(GEO.cushion, 7.75 + sx, 2.15, 42.15, 1.95, 1.38, 0.68, 'creamSilk', { rotX: 0.15 });
+      addPart(GEO.cushion, 7.75 + sx, 2.05, 41.80, 0.92, 0.92, 0.42, idx===0 ? 'maroon' : 'brocade');
+    });
+    addContactShadow(7.75, 41.55, 4.7, 2.8, 0.34);
+
+    // Carved Teak Corner End-Table (SE corner: X=11.2, Z=41.55) + Brass Lamp
+    addBox(11.25, 1.05, 41.55, 2.15, 2.05, 2.15, 'teak');
+    addPart(GEO.lampBase, 11.25, 2.10, 41.55, 0.72, 0.92, 0.72, 'brass');
+    addPart(GEO.lampShade, 11.25, 2.95, 41.55, 1.15, 0.95, 1.15, 'lampGlow', { castShadow: false });
+    addGlow(11.25, 3.35, 41.55, 0.78, [1.0, 0.78, 0.40], 0.12);
+    addContactShadow(11.25, 41.55, 2.4, 2.4, 0.30);
+
+    // Royal Tanjore Om Mandala Gallery above East Wall Sofa
+    addFramedArt(12.56, 4.85, 37.1, 4.4, 2.8, -Math.PI * 0.5, 'tanjoreOm');
+
+    // North Wall Welcome Console + Pichwai Lotus Painting + Potted Palm + Brass Urli (Z=27.7)
+    addBox(6.65, 1.45, 27.85, 5.2, 2.85, 1.45, 'teak');
+    addBox(6.65, 2.90, 27.85, 5.35, 0.12, 1.55, 'marble');
+    addPart(GEO.kalash, 5.0, 2.96, 27.85, 0.42, 0.68, 0.42, 'brass');
+    addPart(GEO.urli, 8.2, 2.96, 27.85, 0.48, 0.34, 0.48, 'brass');
+    addContactShadow(6.65, 27.85, 5.5, 1.8, 0.32);
+    addFramedArt(6.65, 4.95, 27.04, 4.2, 2.45, 0, 'pichwai');
+    addPottedPlant(2.35, 28.35, 'palm', 'brass', 1.25);
+    addBrassUrli(10.55, 28.55, 1.12);
+
+    addLotusChandelier(6.8, 35.8);
+  }
+
+  // === D. KITCHEN (6'0" x 12'0" — Emerald Indian Granite L-Counter, Sink, 4-Burner Hob) ===
+  {
+    // Lower Teak Modular Cabinets + Emerald Green Indian Granite Counter (height 2.85 ft)
+    // North Counter (X=24.48..30.42, Z=5.68..7.85)
+    addBox(27.45, 1.38, 6.76, 5.92, 2.74, 2.12, 'teak');
+    addBox(27.45, 2.82, 6.76, 5.96, 0.16, 2.22, 'granite');
+    // East Counter (X=28.25..30.42, Z=7.85..17.58)
+    addBox(29.34, 1.38, 12.72, 2.12, 2.74, 9.72, 'teak');
+    addBox(29.34, 2.82, 12.72, 2.22, 0.16, 9.78, 'granite');
+    // Stainless Steel Sink + Brass Gooseneck Faucet (North Counter West side)
+    addBox(26.45, 2.88, 6.76, 2.45, 0.10, 1.55, 'steel');
+    addBox(26.05, 2.90, 6.76, 1.25, 0.12, 1.20, 'darkMetal');
+    addPart(GEO.cyl, 26.05, 2.92, 6.08, 0.12, 1.10, 0.12, 'brass');
+    addPart(GEO.cyl, 26.05, 3.92, 6.32, 0.10, 0.55, 0.10, 'brass', { rotX: Math.PI * 0.45 });
+    // 4-Burner Glass Gas Hob (East Counter Center Z=12.4)
+    addBox(29.25, 2.92, 12.45, 1.65, 0.10, 2.35, 'tvScreen');
+    [[-0.38,-0.55],[0.38,-0.55],[-0.38,0.55],[0.38,0.55]].forEach(([bx, bz]) => {
+      addPart(GEO.cyl, 29.25 + bx, 2.98, 12.45 + bz, 0.44, 0.08, 0.44, 'darkMetal');
+    });
+    // Traditional Indian Brass & Copper Vessels on Counter
+    addPart(GEO.kalash, 29.15, 2.92, 15.2, 0.42, 0.65, 0.42, 'copper');
+    addPart(GEO.cyl, 29.15, 2.92, 16.2, 0.65, 0.24, 0.65, 'brass'); // Brass Masala Dabba
+    addPart(GEO.kalash, 29.15, 2.92, 9.6, 0.35, 0.52, 0.35, 'brass');
+    // Overhead Modular Teak Cabinets + Chimney Hood (Full Interior mode)
+    addBox(29.65, 6.85, 9.3,  1.45, 2.4, 3.6, 'teak', { vis: 'fullOnly' });
+    addBox(29.65, 6.85, 15.6, 1.45, 2.4, 3.6, 'teak', { vis: 'fullOnly' });
+    addBox(29.45, 6.45, 12.45, 1.65, 1.8, 2.45, 'steel', { vis: 'fullOnly' }); // Chimney
+    addBox(28.95, 5.55, 12.45, 0.12, 0.08, 9.2, 'coveGlow', { vis: 'fullOnly', castShadow: false }); // Under-cabinet LED
+    // Stainless Steel Double-Door Fridge tucked along West Kitchen wall (South side, leaving clear 3'5" entry)
+    addBox(25.55, 3.15, 15.85, 2.15, 6.25, 2.45, 'steel');
+    addBox(26.64, 3.35, 15.65, 0.08, 2.25, 0.08, 'darkMetal');
+    addContactShadow(25.55, 15.85, 2.4, 2.7, 0.32);
+  }
+
+  // === E. MASTER BEDROOM (12'6" x 11'0" — South-Center) ===
+  {
+    // Exact Bed Placement: Headboard against SOUTH wall (Z=42.9), facing NORTH (rotY = PI)!
+    addIndianBed(17.15, 39.25, Math.PI, 5.8, 6.6, 'radhaKrishna');
+    // Carved Teak Wardrobe against North Wall East half (X=22.1, Z=32.9)
+    addBox(22.15, 3.25, 32.95, 5.2, 6.45, 2.05, 'darkTeak');
+    [-1.7, 0, 1.7].forEach(wx => {
+      addBox(22.15 + wx, 3.25, 34.00, 1.56, 6.1, 0.08, 'teak');
+      addBox(22.15 + wx + 0.55, 3.4, 34.08, 0.08, 0.72, 0.10, 'brass');
+    });
+    addContactShadow(22.15, 32.95, 5.5, 2.4, 0.34);
+    // Low Carved Teak Dresser & Sacred Pichwai Frame (North wall center X=17.6, Z=32.7)
+    addBox(17.75, 1.25, 32.65, 3.1, 2.45, 1.35, 'teak');
+    addPart(GEO.urli, 17.75, 2.50, 32.65, 0.55, 0.38, 0.55, 'brass');
+    addFramedArt(17.75, 4.75, 31.95, 2.8, 1.9, 0, 'pichwai');
+    addContactShadow(17.75, 32.65, 3.3, 1.6, 0.28);
+    addCeilingFan(19.3, 37.4);
+  }
+
+  // === F. LEFT BEDROOM (12'0" x 12'0" — Middle-Left) ===
+  {
+    // Exact Bed Placement: Headboard against WEST wall (X=0.68), facing EAST (rotY = PI/2)!
+    addIndianBed(4.35, 20.55, Math.PI * 0.5, 5.6, 6.6, 'pichwai');
+    // Recessed NW Carved Teak Wardrobe inside Architectural Alcove (X=0.7..5.2, Z=12.4..14.4)
+    addBox(2.95, 3.25, 13.45, 4.45, 6.45, 1.95, 'darkTeak');
+    [-1.4, 0, 1.4].forEach(wx => {
+      addBox(2.95 + wx, 3.25, 14.46, 1.35, 6.1, 0.08, 'teak');
+      addBox(2.95 + wx + 0.45, 3.4, 14.54, 0.08, 0.65, 0.10, 'brass');
+    });
+    // Slim Teak Media/Dressing Console against East Wall + Potted Palm
+    addBox(11.88, 1.15, 18.8, 1.35, 2.25, 4.2, 'teak');
+    addPart(GEO.kalash, 11.88, 2.30, 18.8, 0.40, 0.62, 0.40, 'brass');
+    addContactShadow(11.88, 18.8, 1.6, 4.5, 0.28);
+    addPottedPlant(11.4, 15.6, 'palm', 'terracotta', 0.95);
+    addCeilingFan(6.65, 20.55);
+  }
+
+  // === G. TOP BEDROOM (11'0" x 12'0" — North-Center) ===
+  {
+    // Exact Bed Placement: Headboard against EAST wall (X=24.0), facing WEST (rotY = -PI/2)!
+    addIndianBed(20.40, 11.65, -Math.PI * 0.5, 5.6, 6.5, 'tanjoreOm');
+    // Recessed West Carved Teak Wardrobe inside Architectural Alcove (X=11.0..12.8, Z=5.7..10.1)
+    addBox(11.90, 3.25, 7.95, 1.85, 6.45, 4.4, 'darkTeak');
+    [-1.4, 0, 1.4].forEach(wz => {
+      addBox(12.86, 3.25, 7.95 + wz, 0.08, 6.1, 1.34, 'teak');
+      addBox(12.94, 3.4, 7.95 + wz + 0.45, 0.10, 0.65, 0.08, 'brass');
+    });
+    // Slim Teak Console against West Wall South half (X=13.7, Z=12.6)
+    addBox(13.80, 1.15, 12.8, 1.28, 2.25, 3.8, 'teak');
+    addPart(GEO.urli, 13.80, 2.30, 12.8, 0.48, 0.34, 0.48, 'brass');
+    addContactShadow(13.80, 12.8, 1.5, 4.0, 0.28);
+    addCeilingFan(18.55, 11.65);
+  }
+
+  // === H. COMMON TOILET (9'0" x 4'6") & EN-SUITE TOILET (4'6" x 7'0") ===
+  function addWC(x, z, rotY) {
+    const pt = (lx, lz) => [x + lx*Math.cos(rotY) + lz*Math.sin(rotY), z - lx*Math.sin(rotY) + lz*Math.cos(rotY)];
+    const [tx, tz] = pt(0, -0.58);
+    addBox(tx, 1.65, tz, 1.25, 1.75, 0.62, 'ceramic', { rotY }); // Cistern tank
+    addPart(GEO.cyl, x, 0.72, z, 1.18, 1.35, 1.48, 'ceramic', { rotY }); // Bowl
+    addPart(GEO.cyl, x, 1.42, z, 1.22, 0.10, 1.52, 'ceramic', { rotY }); // Lid
+    addContactShadow(x, z, 1.5, 2.0, 0.28);
+  }
+  function addVanity(x, z, rotY) {
+    addBox(x, 1.25, z, 2.1, 2.45, 1.45, 'teak', { rotY });
+    addBox(x, 2.52, z, 2.18, 0.12, 1.52, 'marble', { rotY });
+    addPart(GEO.basin, x, 2.55, z, 1.15, 0.65, 1.05, 'ceramic');
+    const nx = -Math.sin(rotY)*0.68, nz = -Math.cos(rotY)*0.68;
+    addBox(x + nx, 4.6, z + nz, 1.9, 2.4, 0.08, 'mirror', { rotY });
+    addBox(x + nx, 5.88, z + nz, 1.7, 0.12, 0.18, 'lampGlow', { rotY, castShadow: false });
+    addContactShadow(x, z, 2.3, 1.7, 0.28);
+  }
+  // Common Toilet (X=21.45..30.45, Z=26.95..31.45): Basin West-South, Shower Center-South, WC East-South
+  addVanity(22.75, 30.65, Math.PI);
+  addWC(29.35, 30.45, Math.PI);
+  addBox(27.45, 3.25, 29.2, 0.08, 6.3, 3.6, 'glass', { castShadow: false }); // Glass shower partition
+  addBox(26.05, 5.85, 31.15, 0.55, 0.12, 0.75, 'steel'); // Rain showerhead
+  // En-Suite Toilet (X=25.95..30.45, Z=31.85..38.85): WC North-East, Shower East-Mid, Basin South-East
+  addWC(29.35, 32.95, 0);
+  addVanity(29.65, 37.45, -Math.PI * 0.5);
+  addBox(28.20, 3.25, 34.4, 3.2, 6.3, 0.08, 'glass', { castShadow: false }); // Glass shower partition
+  addBox(30.10, 5.85, 35.35, 0.75, 0.12, 0.55, 'steel'); // Rain showerhead
+
+  // === I. SACRED BALCONY DECOR (Tulsi Vrindavan, Jhoola Swing, Cane Lounge Set, Plants) ===
+  // 1. Sacred Sandstone/Terracotta Tulsi Vrindavan Pedestal (NW Balcony Nook: X=8.8, Z=2.3)
+  {
+    const tx = 8.95, tz = 2.35;
+    addContactShadow(tx, tz, 2.6, 2.6, 0.34);
+    addBox(tx, 0.25, tz, 2.25, 0.50, 2.25, 'terracotta'); // Stepped pedestal base
+    addBox(tx, 1.55, tz, 1.75, 2.15, 1.75, 'terracotta'); // Carved column body
+    addBox(tx, 2.75, tz, 2.15, 0.32, 2.15, 'terracotta'); // Top planter cornice
+    addBox(tx, 1.35, tz + 0.88, 0.68, 0.85, 0.14, 'darkTeak'); // Recessed diya niche
+    addPart(GEO.urli, tx, 1.00, tz + 0.92, 0.30, 0.20, 0.30, 'brass');
+    addGlow(tx, 1.22, tz + 0.95, 0.65, [1.0, 0.72, 0.22], 1.5);
+    // Lush Green Holy Basil (Tulsi) Plant crowning the Vrindavan
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      addPart(GEO.sphere, tx + Math.cos(a)*0.45, 3.35 + (i%2)*0.28, tz + Math.sin(a)*0.45, 0.68, 0.78, 0.68, 'tulsiLeaf');
+    }
+    addPart(GEO.sphere, tx, 3.85, tz, 0.82, 0.95, 0.82, 'tulsiLeaf');
+    // Marigold ring around base
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2;
+      addPart(GEO.sphere, tx + Math.cos(a)*1.22, 0.10, tz + Math.sin(a)*1.22, 0.22, 0.16, 0.22, i%2===0?'marigold':'marigoldY');
+    }
+  }
+
+  // 2. Carved Teakwood Indian Jhoola (Hanging Porch Swing — NW Balcony Nook: X=7.8, Z=8.2)
+  {
+    const jx = 7.85, jz = 8.15;
+    addContactShadow(jx, jz, 3.2, 5.2, 0.28);
+    // Carved teak outdoor A-frame stand (works cleanly in both Cutaway & Full Interior!)
+    addBox(jx, 6.25, jz, 0.28, 0.28, 5.5, 'darkTeak'); // Top crossbar
+    [[-1.35, -2.55], [1.35, -2.55], [-1.35, 2.55], [1.35, 2.55]].forEach(([lx, lz]) => {
+      addBox(jx + lx*0.55, 3.12, jz + lz, 0.22, 6.45, 0.22, 'darkTeak', { rotZ: lx > 0 ? 0.18 : -0.18 });
+    });
+    // Brass suspension chains
+    [-1.95, 1.95].forEach(sz => {
+      addPart(GEO.cyl, jx - 0.8, 3.9, jz + sz, 0.06, 4.6, 0.06, 'brass');
+      addPart(GEO.cyl, jx + 0.8, 3.9, jz + sz, 0.06, 4.6, 0.06, 'brass');
+      addPart(GEO.bell, jx, 4.8, jz + sz, 0.30, 0.36, 0.30, 'brass');
+    });
+    // Hanging Carved Teak Swing Bench with Silk Bolsters
+    addBox(jx, 1.55, jz, 2.05, 0.24, 4.15, 'teak');
+    addBox(jx - 0.92, 2.45, jz, 0.20, 1.65, 4.15, 'darkTeak'); // Carved backrest
+    addPart(GEO.cushion, jx + 0.05, 1.85, jz, 1.85, 0.45, 3.95, 'creamSilk');
+    [-1.65, 1.65].forEach(bz => {
+      addPart(GEO.cyl, jx, 2.20, jz + bz, 0.52, 1.65, 0.52, 'saffron', { rotZ: Math.PI * 0.5 });
+      addPart(GEO.cushion, jx - 0.58, 2.38, jz + bz*0.55, 0.42, 0.85, 0.85, 'brocade');
+    });
+  }
+
+  // 3. North & East Balcony Planters (Palms + Marigolds)
+  addPottedPlant(6.4,  1.6,  'palm',     'terracotta', 1.15);
+  addPottedPlant(14.5, 1.8,  'marigold', 'terracotta', 1.0);
+  addPottedPlant(33.2, 1.6,  'palm',     'terracotta', 1.15);
+  addPottedPlant(31.2, 1.7,  'marigold', 'terracotta', 0.95);
+  addPottedPlant(33.1, 25.0, 'palm',     'terracotta', 1.10);
+  addPottedPlant(33.1, 14.5, 'marigold', 'terracotta', 0.90);
+
+  // 4. South-East Master Balcony (8'0" x 6'0"): 2 Cane/Teak Lounge Chairs + Brass Tea Table + Planters
+  function addLoungeChair(x, z, rotY) {
+    const pt = (lx, lz) => [x + lx*Math.cos(rotY) + lz*Math.sin(rotY), z - lx*Math.sin(rotY) + lz*Math.cos(rotY)];
+    addBox(x, 1.25, z, 2.1, 0.16, 2.1, 'teak', { rotY });
+    addPart(GEO.cushion, x, 1.48, z, 1.95, 0.36, 1.95, 'creamSilk', { rotY });
+    const [bx, bz] = pt(0, -0.92);
+    addBox(bx, 2.18, bz, 2.05, 1.72, 0.18, 'teak', { rotY });
+    addPart(GEO.cushion, bx, 2.22, bz, 1.75, 1.25, 0.28, 'brocade', { rotY });
+    [[-0.95,-0.95],[0.95,-0.95],[-0.95,0.95],[0.95,0.95]].forEach(([lx,lz]) => {
+      const [wx, wz] = pt(lx, lz);
+      addBox(wx, 0.65, wz, 0.16, 1.30, 0.16, 'darkTeak', { rotY });
+    });
+    addContactShadow(x, z, 2.3, 2.3, 0.28);
+  }
+  addLoungeChair(28.0, 41.4, -0.45);
+  addLoungeChair(31.5, 41.4,  0.45);
+  // Hammered Brass Round Tea Table + Brass Kettle + Glowing Diya
+  addPart(GEO.cyl, 29.75, 0.72, 43.2, 1.75, 1.42, 1.75, 'brass');
+  addPart(GEO.kalash, 29.65, 1.46, 43.1, 0.32, 0.48, 0.32, 'brass');
+  addGlow(30.05, 1.65, 43.35, 0.55, [1.0, 0.72, 0.22], 1.3);
+  addContactShadow(29.75, 43.2, 2.0, 2.0, 0.28);
+  addPottedPlant(27.0, 44.1, 'palm',     'terracotta', 1.0);
+  addPottedPlant(32.3, 44.1, 'marigold', 'terracotta', 0.95);
+
+  // =========================================================================
+  // 11. DYNAMIC LIGHTING MOODS (Morning Sun, Golden Hour, Evening Aarti)
+  // =========================================================================
+  const MOODS = {
+    morning: {
+      sunDir: [0.58, 0.72, -0.38],
+      sunCol: [2.45, 2.22, 1.88],
+      ambSky: [0.58, 0.64, 0.76],
+      ambGnd: [0.46, 0.39, 0.31],
+      skyTop: [0.74, 0.82, 0.92],
+      skyHor: [0.94, 0.91, 0.86],
+      skyBot: [0.84, 0.81, 0.76],
+      exposure: 1.02,
+      indoorBoost: 0.42,
+      mandirBoost: 0.95,
+      emissiveMul: 0.85,
+      glowAlpha: 0.55
+    },
+    golden: {
+      sunDir: [-0.72, 0.40, 0.55],
+      sunCol: [2.65, 1.62, 0.84],
+      ambSky: [0.42, 0.36, 0.48],
+      ambGnd: [0.44, 0.30, 0.20],
+      skyTop: [0.32, 0.36, 0.52],
+      skyHor: [0.95, 0.64, 0.38],
+      skyBot: [0.44, 0.34, 0.28],
+      exposure: 1.00,
+      indoorBoost: 0.95,
+      mandirBoost: 1.45,
+      emissiveMul: 1.05,
+      glowAlpha: 0.78
+    },
+    aarti: {
+      sunDir: [-0.45, 0.55, 0.70],
+      sunCol: [0.12, 0.16, 0.32], // Deep indigo twilight moonlight
+      ambSky: [0.06, 0.08, 0.15],
+      ambGnd: [0.09, 0.06, 0.04],
+      skyTop: [0.03, 0.04, 0.10],
+      skyHor: [0.09, 0.08, 0.15],
+      skyBot: [0.04, 0.04, 0.06],
+      exposure: 0.96,
+      indoorBoost: 0.95,
+      mandirBoost: 1.85,
+      emissiveMul: 1.25,
+      glowAlpha: 1.05
+    }
+  };
+
+  // Base 14 interior point lights precisely located at fixtures across Flat 006
+  const BASE_LIGHTS = [
+    { pos:[19.8, 4.0, 20.1], col:[1.00, 0.64, 0.20], rad:15.5, grp:'mandir', base:6.8 }, // Grand Mandir Backlit Glow & Diyas
+    { pos:[26.8, 7.2, 22.8], col:[1.00, 0.78, 0.42], rad:14.0, grp:'indoor', base:4.8 }, // Dining Brass Lotus Chandelier
+    { pos:[ 6.8, 7.2, 35.8], col:[1.00, 0.78, 0.44], rad:16.5, grp:'indoor', base:5.4 }, // Drawing Room Brass Lotus Chandelier
+    { pos:[11.2, 3.6, 41.5], col:[1.00, 0.74, 0.34], rad:10.0, grp:'indoor', base:2.8 }, // Drawing Corner Table Lamp
+    { pos:[ 6.6, 5.2, 28.4], col:[1.00, 0.76, 0.38], rad:10.5, grp:'indoor', base:2.6 }, // Drawing North Wall Pichwai Wash
+    { pos:[27.6, 6.2, 11.8], col:[1.00, 0.86, 0.64], rad:12.0, grp:'indoor', base:4.2 }, // Kitchen Task & Under-Cabinet Glow
+    { pos:[17.2, 5.8, 37.8], col:[1.00, 0.78, 0.42], rad:14.0, grp:'indoor', base:4.0 }, // Master Bedroom Cove & Lamps
+    { pos:[13.3, 3.2, 41.2], col:[1.00, 0.72, 0.32], rad: 7.5, grp:'indoor', base:2.0 }, // Master Bed West Lamp
+    { pos:[21.0, 3.2, 41.2], col:[1.00, 0.72, 0.32], rad: 7.5, grp:'indoor', base:2.0 }, // Master Bed East Lamp
+    { pos:[ 6.5, 6.2, 20.5], col:[1.00, 0.78, 0.44], rad:13.5, grp:'indoor', base:3.8 }, // Left Bedroom Warm Glow
+    { pos:[18.6, 6.2, 11.6], col:[1.00, 0.78, 0.44], rad:13.5, grp:'indoor', base:3.8 }, // Top Bedroom Warm Glow
+    { pos:[25.8, 5.8, 29.2], col:[0.98, 0.90, 0.76], rad: 9.0, grp:'indoor', base:2.8 }, // Common Toilet Warm Vanity
+    { pos:[28.2, 5.8, 35.4], col:[0.98, 0.90, 0.76], rad: 8.5, grp:'indoor', base:2.6 }, // En-Suite Toilet Vanity
+    { pos:[ 8.8, 3.0,  5.0], col:[1.00, 0.70, 0.28], rad:11.0, grp:'mandir', base:3.2 }, // NW Balcony Tulsi Diya & Lantern
+    { pos:[29.8, 2.8, 42.5], col:[1.00, 0.72, 0.30], rad: 9.0, grp:'mandir', base:2.4 }  // SE Balcony Brass Table Diya
+  ];
+
+  let currentMoodKey = 'morning';
+  let cutawayMode = true;
+  let showLabels = true;
+  let walkMode = false;
+
+  // =========================================================================
+  // 12. CAMERA PRESETS, SMOOTH FLY-THROUGH & ORBIT / WASD CONTROLS
+  // =========================================================================
+  const CAM_PRESETS = {
+    dollhouse: { pos:[-16.0, 36.0, 62.0], tgt:[17.8, 1.5, 22.8], cut:true,  title:'Architectural Overview', dim:'3 BHK + 3 Balconies', sub:'Isometric Dollhouse · Complete Indian Devotional Interior', desc:'Drag to orbit 360° · Scroll to zoom · Right-drag or Shift+drag to pan · Switch lighting moods or click any room below.' },
+    plan:      { pos:[ 17.5, 70.0, 24.4], tgt:[17.5, 0.0, 23.0], cut:true,  title:'Top-Down Floor Plan',   dim:'Exact Flat 006 Scale', sub:'Orthographic-style Plan Matching Original Blueprint', desc:'Verify every wall, doorway, balcony, L-kitchen counter, 6-seater dining table, L-sofa, and all 3 bedrooms to the inch.' },
+    drawing:   { pos:[  2.5,  5.2, 41.4], tgt:[ 9.0, 3.3, 32.8], cut:false, title:'Drawing Room & Foyer',  dim:'12\'0" × 16\'0"',      sub:'Carved Teak Entrance · Jaipuri Rug · Fluted TV & Sacred Art', desc:'South-West carved teak main door with marigold toran, West fluted TV console, L-shaped silk sofa, Pichwai art & view to Mandir.' },
+    mandir:    { pos:[ 14.5,  5.1, 26.2], tgt:[22.2, 4.0, 19.6], cut:false, title:'Pooja Mandir & Dining', dim:'17\'5" × 8\'6"',       sub:'Backlit Golden Lotus Jali · Brass Ganesha · 6-Seater Teak Table', desc:'Auspicious North-Center carved teak Shikhara Mandir with brass Ganesha idol, twin standing Samai lamps, urli & teak dining set.' },
+    kitchen:   { pos:[ 26.2,  5.2, 19.8], tgt:[28.0, 3.4,  9.5], cut:false, title:'Modular Indian Kitchen',dim:'6\'0" × 12\'0"',       sub:'Emerald Indian Granite L-Counter · Teak Cabinetry · Brassware', desc:'L-shaped dark emerald granite countertop along North (undermount sink) and East (4-burner gas hob) with teak cabinets.' },
+    master:    { pos:[ 14.2,  5.2, 32.8], tgt:[20.4, 3.2, 40.4], cut:false, title:'Master Bedroom',        dim:'12\'6" × 11\'0"',      sub:'Carved Teak King Bed · Pichwai Art · Private 8×6 Balcony', desc:'South-wall teak bed with Banarasi brocade runner, brass lotus lamps, carved wardrobe & sunlit doors to the SE cane-chair balcony.' },
+    westbed:   { pos:[ 11.4,  5.2, 24.4], tgt:[ 4.2, 3.2, 19.2], cut:false, title:'West Guest Bedroom',    dim:'12\'0" × 12\'0"',      sub:'West-Wall Carved Bed · Recessed Wardrobe · Balcony Access', desc:'Square 12×12 suite with West headboard, built-in NW recessed teak wardrobe, and sliding glass doors to the Tulsi & Jhoola terrace.' },
+    northbed:  { pos:[ 14.2,  5.2, 16.0], tgt:[20.2, 3.2, 10.6], cut:false, title:'North Bedroom',         dim:'11\'0" × 12\'0"',      sub:'East-Wall Carved Bed · Recessed Alcove Wardrobe · North Balcony', desc:'Quiet 11×12 bedroom with East headboard, built-in West teak wardrobe, and direct sliding glass access to the 5\'0" North balcony.' },
+    balcony:   { pos:[ 11.8,  5.2, 12.6], tgt:[ 7.8, 2.8,  4.8], cut:true,  title:'Tulsi & Jhoola Balcony',dim:'5\'0" Wide L-Terrace', sub:'Sacred Terracotta Tulsi Vrindavan · Carved Teak Jhoola Swing', desc:'Wrap-around wooden-deck terrace with traditional hanging brass-chain Jhoola, carved Tulsi Vrindavan with lit diya, and marigolds.' },
+    walk:      { pos:[  5.2,  5.2, 38.5], tgt:[13.0, 4.8, 27.5], cut:false, title:'First-Person Walkthrough', dim:'Eye Level · 5\'3"', sub:'WASD / Arrow Keys to Walk · Drag Mouse to Look Around', desc:'Explore every room of Flat 006 freely at human eye level. Use WASD/Arrows to walk, Q/E to adjust height, and drag to look.' }
+  };
+
+  // Projected 3D Room Pins
+  const ROOM_PINS = [
+    { cam:'drawing',  label:'Drawing',        dim:'12\'0"×16\'0"', pos:[ 6.6, 5.2, 35.0] },
+    { cam:'mandir',   label:'🪔 Mandir & Dining', dim:'17\'5"×8\'6"', pos:[22.5, 6.2, 22.2] },
+    { cam:'kitchen',  label:'Kitchen',        dim:'6\'0"×12\'0"',  pos:[27.4, 5.4, 11.6] },
+    { cam:'master',   label:'Master Bed',     dim:'12\'6"×11\'0"', pos:[19.0, 5.2, 37.5] },
+    { cam:'westbed',  label:'West Bed',       dim:'12\'0"×12\'0"', pos:[ 6.6, 5.2, 20.5] },
+    { cam:'northbed', label:'North Bed',      dim:'11\'0"×12\'0"', pos:[18.6, 5.2, 11.6] },
+    { cam:'balcony',  label:'🌿 Tulsi & Jhoola', dim:'5\'0" Balcony', pos:[ 8.2, 4.4,  5.2] },
+    { cam:'dollhouse',label:'Toilet',         dim:'9\'0"×4\'6"',   pos:[25.8, 4.8, 29.2] },
+    { cam:'dollhouse',label:'En-Suite',       dim:'4\'6"×7\'0"',   pos:[28.2, 4.8, 35.4] },
+    { cam:'master',   label:'SE Balcony',     dim:'8\'0"×6\'0"',   pos:[29.6, 3.8, 42.4] }
+  ];
+
+  const pinsLayer = document.getElementById('pinsLayer');
+  const pinEls = ROOM_PINS.map(p => {
+    const el = document.createElement('div');
+    el.className = 'room-pin';
+    el.innerHTML = `${p.label}<small>${p.dim}</small>`;
+    el.addEventListener('click', (e) => { e.stopPropagation(); goToPreset(p.cam); });
+    pinsLayer.appendChild(el);
+    return { ...p, el };
+  });
+
+  // Camera state (spherical orbit + smooth interpolation + first-person walk)
+  const cam = {
+    pos: [-16, 36, 62],
+    tgt: [17.8, 1.5, 22.8],
+    goalPos: [-16, 36, 62],
+    goalTgt: [17.8, 1.5, 22.8],
+    yaw: 0, pitch: 0,
+    lerping: false
+  };
+
+  function syncWalkAnglesFromCam() {
+    const dx = cam.tgt[0] - cam.pos[0], dy = cam.tgt[1] - cam.pos[1], dz = cam.tgt[2] - cam.pos[2];
+    const h = Math.hypot(dx, dz) || 1;
+    cam.yaw = Math.atan2(dx, dz);
+    cam.pitch = Math.atan2(dy, h);
+  }
+
+  function goToPreset(key) {
+    const p = CAM_PRESETS[key];
+    if (!p) return;
+    walkMode = (key === 'walk');
+    document.getElementById('walkHint').classList.toggle('hidden', !walkMode);
+    document.getElementById('walkCrosshair').style.display = walkMode ? 'block' : 'none';
+    cam.goalPos = [...p.pos];
+    cam.goalTgt = [...p.tgt];
+    cam.lerping = true;
+    setCutaway(p.cut);
+    document.getElementById('roomSubtitle').textContent = p.sub;
+    document.getElementById('infoTitle').textContent = p.title;
+    document.getElementById('infoDim').textContent = p.dim;
+    document.getElementById('infoDesc').textContent = p.desc;
+    document.querySelectorAll('.cam-btn').forEach(b => b.classList.toggle('active', b.dataset.cam === key));
+  }
+
+  function setCutaway(val) {
+    cutawayMode = val;
+    const btn = document.getElementById('btnCutaway');
+    btn.classList.toggle('active', cutawayMode);
+    btn.textContent = cutawayMode ? 'Cutaway' : 'Full Ceiling';
+  }
+
+  function setMood(m) {
+    currentMoodKey = m;
+    document.getElementById('btnMoodMorning').classList.toggle('active', m === 'morning');
+    document.getElementById('btnMoodGolden').classList.toggle('active', m === 'golden');
+    document.getElementById('btnMoodAarti').classList.toggle('active', m === 'aarti');
+  }
+
+  // Wire UI Buttons
+  document.querySelectorAll('.cam-btn').forEach(b => b.addEventListener('click', () => goToPreset(b.dataset.cam)));
+  document.getElementById('btnMoodMorning').addEventListener('click', () => setMood('morning'));
+  document.getElementById('btnMoodGolden').addEventListener('click', () => setMood('golden'));
+  document.getElementById('btnMoodAarti').addEventListener('click', () => setMood('aarti'));
+  document.getElementById('btnCutaway').addEventListener('click', () => setCutaway(!cutawayMode));
+  document.getElementById('btnLabels').addEventListener('click', () => {
+    showLabels = !showLabels;
+    document.getElementById('btnLabels').classList.toggle('active', showLabels);
+    pinsLayer.style.display = showLabels ? 'block' : 'none';
+  });
+
+  // Pointer Orbit / Pan / Zoom & Touch Pinch
+  let dragMode = 0, lastX = 0, lastY = 0, pinchDist = 0;
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  canvas.addEventListener('pointerdown', e => {
+    canvas.setPointerCapture(e.pointerId);
+    cam.lerping = false;
+    lastX = e.clientX; lastY = e.clientY;
+    dragMode = (e.button === 2 || e.shiftKey) ? 2 : 1;
+    if (walkMode) syncWalkAnglesFromCam();
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragMode || activePointers.size >= 2) return;
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    if (walkMode) {
+      cam.yaw -= dx * 0.0045;
+      cam.pitch = Math.max(-1.15, Math.min(1.15, cam.pitch - dy * 0.0045));
+      cam.tgt = [
+        cam.pos[0] + Math.sin(cam.yaw) * Math.cos(cam.pitch) * 6,
+        cam.pos[1] + Math.sin(cam.pitch) * 6,
+        cam.pos[2] + Math.cos(cam.yaw) * Math.cos(cam.pitch) * 6
+      ];
+      return;
+    }
+    const ox = cam.pos[0] - cam.tgt[0], oy = cam.pos[1] - cam.tgt[1], oz = cam.pos[2] - cam.tgt[2];
+    const dist = Math.hypot(ox, oy, oz) || 1;
+    if (dragMode === 1) {
+      let theta = Math.atan2(ox, oz) - dx * 0.006;
+      let phi = Math.acos(Math.max(-0.99, Math.min(0.99, oy / dist))) - dy * 0.006;
+      phi = Math.max(0.08, Math.min(Math.PI * 0.485, phi));
+      cam.pos = [
+        cam.tgt[0] + dist * Math.sin(phi) * Math.sin(theta),
+        cam.tgt[1] + dist * Math.cos(phi),
+        cam.tgt[2] + dist * Math.sin(phi) * Math.cos(theta)
+      ];
+    } else {
+      const sp = dist * 0.0014;
+      const fx = -ox/dist, fz = -oz/dist;
+      const fl = Math.hypot(fx, fz) || 1;
+      const rx = -fz/fl, rz = fx/fl;
+      const mx = (-rx * dx + (fx/fl) * dy) * sp;
+      const mz = (-rz * dx + (fz/fl) * dy) * sp;
+      cam.pos[0] += mx; cam.pos[2] += mz;
+      cam.tgt[0] += mx; cam.tgt[2] += mz;
+    }
+  });
+  canvas.addEventListener('pointerup', () => { dragMode = 0; });
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    cam.lerping = false;
+    const factor = e.deltaY > 0 ? 1.10 : 0.91;
+    const ox = cam.pos[0] - cam.tgt[0], oy = cam.pos[1] - cam.tgt[1], oz = cam.pos[2] - cam.tgt[2];
+    const dist = Math.hypot(ox, oy, oz);
+    const nd = Math.max(3.0, Math.min(95.0, dist * factor));
+    const s = nd / (dist || 1);
+    cam.pos = [cam.tgt[0] + ox*s, Math.max(1.2, cam.tgt[1] + oy*s), cam.tgt[2] + oz*s];
+  }, { passive: false });
+
+
+  // Two-finger mobile pinch-to-zoom
+  let activePointers = new Map();
+  let lastPinchDist = 0;
+  canvas.addEventListener('pointerdown', e => { activePointers.set(e.pointerId, {x:e.clientX, y:e.clientY}); });
+  canvas.addEventListener('pointerup', e => { activePointers.delete(e.pointerId); lastPinchDist = 0; });
+  canvas.addEventListener('pointercancel', e => { activePointers.delete(e.pointerId); lastPinchDist = 0; });
+  canvas.addEventListener('pointermove', e => {
+    if (!activePointers.has(e.pointerId)) return;
+    activePointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if (activePointers.size === 2) {
+      const pts = [...activePointers.values()];
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (lastPinchDist > 0 && Math.abs(d - lastPinchDist) > 1) {
+        cam.lerping = false;
+        const factor = lastPinchDist / Math.max(10, d);
+        const ox = cam.pos[0]-cam.tgt[0], oy = cam.pos[1]-cam.tgt[1], oz = cam.pos[2]-cam.tgt[2];
+        const dist = Math.hypot(ox, oy, oz);
+        const nd = Math.max(3.0, Math.min(95.0, dist * factor));
+        const s = nd / (dist || 1);
+        cam.pos = [cam.tgt[0]+ox*s, Math.max(1.2, cam.tgt[1]+oy*s), cam.tgt[2]+oz*s];
+        sceneDirty = true;
+      }
+      lastPinchDist = d;
+    }
+  });
+
+  // Keyboard WASD Walkthrough
+  const keys = {};
+  window.addEventListener('keydown', e => { keys[e.code] = true; });
+  window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+  // =========================================================================
+  // 13. SHADOW MAP FBO (CACHED STATIC DEPTH MAP) & BILLBOARD QUAD
+  // =========================================================================
+  const dbgExt = gl.getExtension('WEBGL_debug_renderer_info');
+  const glRendererStr = dbgExt ? String(gl.getParameter(dbgExt.UNMASKED_RENDERER_WEBGL) || '') : '';
+  const isSoftwareGL = /swiftshader|llvmpipe|software|mesa offscreen|basic render/i.test(glRendererStr);
+  const SHADOW_RES = isSoftwareGL ? 1024 : 2048;
+
+  const shadowTex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, shadowTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, SHADOW_RES, SHADOW_RES, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const shadowFBO = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFBO);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shadowTex, 0);
+  gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+  let shadowDirty = true;
+  let sceneDirty = true;
+  let cachedLightVP = M4.identity();
+  function markSceneDirty(rebuildShadow = false) {
+    sceneDirty = true;
+    if (rebuildShadow) shadowDirty = true;
+  }
+
+  // Quad VAO for Glow Billboards
+  const glowVAO = gl.createVertexArray();
+  gl.bindVertexArray(glowVAO);
+  const gb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, gb);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, 1,1, -1,-1, 1,1, -1,1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
+
+  const emptyVAO = gl.createVertexArray();
+
+  // Cache Uniform Locations
+  const shLoc = {
+    uLightVP: gl.getUniformLocation(shadowProg, 'uLightVP'),
+    uModel:   gl.getUniformLocation(shadowProg, 'uModel')
+  };
+  const skyLoc = {
+    uSkyTop:     gl.getUniformLocation(skyProg, 'uSkyTop'),
+    uSkyHorizon: gl.getUniformLocation(skyProg, 'uSkyHorizon'),
+    uSkyBottom:  gl.getUniformLocation(skyProg, 'uSkyBottom')
+  };
+  const glwLoc = {
+    uView:      gl.getUniformLocation(glowProg, 'uView'),
+    uProj:      gl.getUniformLocation(glowProg, 'uProj'),
+    uCenter:    gl.getUniformLocation(glowProg, 'uCenter'),
+    uSize:      gl.getUniformLocation(glowProg, 'uSize'),
+    uGlowColor: gl.getUniformLocation(glowProg, 'uGlowColor'),
+    uGlowAlpha: gl.getUniformLocation(glowProg, 'uGlowAlpha')
+  };
+  const pbrLoc = {};
+  ['uModel','uViewProj','uLightVP','uUVScale','uCamPos','uSunDir','uSunColor','uAmbSky','uAmbGround','uExposure',
+   'uColor','uRoughness','uMetallic','uEmissive','uAlpha','uUseTex','uBumpStrength','uIsGlass','uIsDecal',
+   'uTex','uShadowMap','uNumLights','uLightPos','uLightCol','uLightRad'].forEach(n => {
+    pbrLoc[n] = gl.getUniformLocation(pbrProg, n);
+  });
+
+  // =========================================================================
+  // 14. BINARY glTF 2.0 (.GLB) EXPORTER (True 3D Model Download)
+  // =========================================================================
+  document.getElementById('btnExportGLB').addEventListener('click', () => {
+    const SCALE_M = 0.3048; // Convert feet to standard glTF meters!
+    const byMat = new Map();
+    const allItems = [...opaqueItems, ...glassItems];
+    for (const it of allItems) {
+      if (it.vis === 'cutawayOnly') continue; // Export full architectural geometry!
+      const key = it.matName;
+      if (!byMat.has(key)) byMat.set(key, { mat: it.mat, pos: [], nrm: [], idx: [] });
+      const b = byMat.get(key);
+      const baseV = b.pos.length / 3;
+      const m = it.model;
+      const p = it.mesh.positions, n = it.mesh.normals, id = it.mesh.indices;
+      for (let i = 0; i < p.length; i += 3) {
+        const vx = p[i], vy = p[i+1], vz = p[i+2];
+        b.pos.push(
+          (m[0]*vx + m[4]*vy + m[8]*vz  + m[12]) * SCALE_M,
+          (m[1]*vx + m[5]*vy + m[9]*vz  + m[13]) * SCALE_M,
+          (m[2]*vx + m[6]*vy + m[10]*vz + m[14]) * SCALE_M
+        );
+        const nx = m[0]*n[i] + m[4]*n[i+1] + m[8]*n[i+2];
+        const ny = m[1]*n[i] + m[5]*n[i+1] + m[9]*n[i+2];
+        const nz = m[2]*n[i] + m[6]*n[i+1] + m[10]*n[i+2];
+        const nl = Math.hypot(nx, ny, nz) || 1;
+        b.nrm.push(nx/nl, ny/nl, nz/nl);
+      }
+      for (let i = 0; i < id.length; i++) b.idx.push(baseV + id[i]);
+    }
+    const chunks = [];
+    const bufferViews = [], accessors = [], materials = [], primitives = [];
+    let byteOffset = 0, matIdx = 0;
+    const pushBuf = (typedArr, target) => {
+      const u8 = new Uint8Array(typedArr.buffer);
+      const pad = (4 - (u8.byteLength % 4)) % 4;
+      chunks.push(u8);
+      if (pad) chunks.push(new Uint8Array(pad));
+      const bv = bufferViews.length;
+      bufferViews.push({ buffer: 0, byteOffset, byteLength: u8.byteLength, ...(target ? { target } : {}) });
+      byteOffset += u8.byteLength + pad;
+      return bv;
+    };
+    for (const [name, b] of byMat.entries()) {
+      if (!b.idx.length) continue;
+      const posArr = new Float32Array(b.pos);
+      const nrmArr = new Float32Array(b.nrm);
+      const idxArr = new Uint32Array(b.idx);
+      let min = [1e9,1e9,1e9], max = [-1e9,-1e9,-1e9];
+      for (let i = 0; i < posArr.length; i += 3) {
+        for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], posArr[i+k]); max[k] = Math.max(max[k], posArr[i+k]); }
+      }
+      const bvP = pushBuf(posArr, 34962), bvN = pushBuf(nrmArr, 34962), bvI = pushBuf(idxArr, 34963);
+      const accP = accessors.length; accessors.push({ bufferView: bvP, componentType: 5126, count: posArr.length/3, type: 'VEC3', min, max });
+      const accN = accessors.length; accessors.push({ bufferView: bvN, componentType: 5126, count: nrmArr.length/3, type: 'VEC3' });
+      const accI = accessors.length; accessors.push({ bufferView: bvI, componentType: 5125, count: idxArr.length, type: 'SCALAR' });
+      const alpha = b.mat.alpha !== undefined ? b.mat.alpha : 1.0;
+      const gltfMat = {
+        name,
+        pbrMetallicRoughness: {
+          baseColorFactor: [b.mat.col[0], b.mat.col[1], b.mat.col[2], alpha],
+          metallicFactor: b.mat.metal || 0,
+          roughnessFactor: b.mat.rough || 0.5
+        },
+        ...(alpha < 0.99 ? { alphaMode: 'BLEND' } : {}),
+        ...(b.mat.emissive ? { emissiveFactor: b.mat.emissive.map(v => Math.min(1, v)) } : {})
+      };
+      materials.push(gltfMat);
+      primitives.push({ attributes: { POSITION: accP, NORMAL: accN }, indices: accI, material: matIdx++ });
+    }
+    const gltf = {
+      asset: { version: '2.0', generator: 'Flat006-Vastu-3D-Engine' },
+      scene: 0, scenes: [{ nodes: [0] }],
+      nodes: [{ mesh: 0, name: 'Flat006_Indian_Interior' }],
+      meshes: [{ name: 'Flat006_Residence', primitives }],
+      materials, accessors, bufferViews,
+      buffers: [{ byteLength: byteOffset }]
+    };
+    const jsonBytes = new TextEncoder().encode(JSON.stringify(gltf));
+    const jsonPad = (4 - (jsonBytes.byteLength % 4)) % 4;
+    const jsonLen = jsonBytes.byteLength + jsonPad;
+    const totalLen = 12 + 8 + jsonLen + 8 + byteOffset;
+    const out = new Uint8Array(totalLen);
+    const dv = new DataView(out.buffer);
+    dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, totalLen, true);
+    dv.setUint32(12, jsonLen, true);   dv.setUint32(16, 0x4E4F534A, true);
+    out.set(jsonBytes, 20);
+    for (let i = 0; i < jsonPad; i++) out[20 + jsonBytes.byteLength + i] = 0x20;
+    const binOff = 20 + jsonLen;
+    dv.setUint32(binOff, byteOffset, true); dv.setUint32(binOff + 4, 0x004E4942, true);
+    let ptr = binOff + 8;
+    for (const c of chunks) { out.set(c, ptr); ptr += c.byteLength; }
+    const blob = new Blob([out], { type: 'model/gltf-binary' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'Flat006_Indian_Interior_3D.glb';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+
+  // =========================================================================
+  // 15. MAIN ADAPTIVE RENDER LOOP (60FPS GPU / RESPONSIVE ON-DEMAND SOFTWARE)
+  // =========================================================================
+  function isVisible(it) {
+    if (it.vis === 'always') return true;
+    return cutawayMode ? (it.vis === 'cutawayOnly') : (it.vis === 'fullOnly');
+  }
+
+  let adaptiveScale = isSoftwareGL ? 0.65 : Math.min(window.devicePixelRatio || 1, 1.75);
+  function resize() {
+    const w = Math.max(320, Math.floor(window.innerWidth * adaptiveScale));
+    const h = Math.max(240, Math.floor(window.innerHeight * adaptiveScale));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w; canvas.height = h;
+      sceneDirty = true;
+    }
+  }
+  window.addEventListener('resize', () => { resize(); markSceneDirty(false); });
+  resize();
+
+  const lightPosArr = new Float32Array(16 * 3);
+  const lightColArr = new Float32Array(16 * 3);
+  const lightRadArr = new Float32Array(16);
+
+  // Hook state mutations to dirty flags
+  const origSetCutaway = setCutaway;
+  setCutaway = function(v) { origSetCutaway(v); markSceneDirty(true); };
+  const origSetMood = setMood;
+  setMood = function(m) { origSetMood(m); markSceneDirty(true); };
+  const origGoToPreset = goToPreset;
+  goToPreset = function(k) { origGoToPreset(k); markSceneDirty(true); };
+  document.getElementById('btnLabels').addEventListener('click', () => { sceneDirty = true; });
+  canvas.addEventListener('pointermove', () => { if (dragMode) sceneDirty = true; });
+  canvas.addEventListener('wheel', () => { sceneDirty = true; });
+  window.addEventListener('keydown', () => { if (walkMode) sceneDirty = true; });
+
+  let prevTime = performance.now();
+  let lastDrawTime = 0;
+  let lastFrameMs = isSoftwareGL ? 80 : 12;
+  let detectedSlowGPU = isSoftwareGL;
+
+  function render(now) {
+  
+  // =========================================================================
+  // 16. PHOTOREALISTIC RENDERS GALLERY & LIGHTBOX
+  // =========================================================================
+  const RENDERS = [
+    { src: 'renders/01-3d-cutaway.jpg',     title: 'Full 3D Isometric Cutaway',          dim: 'FLAT 006 · 3 BHK + 3 Balconies', desc: 'Complete blueprint-faithful cutaway matching every room dimension, wall, door swing, balcony deck, kitchen counter, and Indian devotional furnishing.' },
+    { src: 'renders/02-mandir-dining.jpg',  title: 'Grand Pooja Mandir & Dining Hall',   dim: "17'5\" × 8'6\"",              desc: 'Carved Burma teak Shikhara Mandir with backlit golden CNC lotus jali, brass Ganesha murti on Makrana marble plinth, twin standing Samai lamps, hanging bells, and 6-seater teak dining set.' },
+    { src: 'renders/03-drawing-room.jpg',   title: 'Drawing Room & Sacred Foyer',        dim: "12'0\" × 16'0\"",             desc: 'Carved teak entrance door with fresh marigold toran, fluted West-wall TV console with brass niches, cream silk L-sofa, Jaipuri mandala carpet, Pichwai lotus art, and sightline to the Mandir.' },
+    { src: 'renders/04-master-bedroom.jpg', title: 'Master Bedroom & Private Balcony',   dim: "12'6\" × 11'0\"",             desc: 'South-wall carved teak king bed with Banarasi brocade runner, Radha-Krishna lotus Pichwai artwork, brass bedside lamps, full-height teak wardrobe, and doors to the 8×6 cane-chair balcony.' },
+    { src: 'renders/05-kitchen.jpg',        title: 'Modular Indian Kitchen',             dim: "6'0\" × 12'0\"",              desc: 'L-shaped dark emerald Indian granite countertop along North (sink under sunlit window) & East (4-burner glass gas hob & chimney), warm teak cabinetry, and brass/copper vessels.' },
+    { src: 'renders/06-tulsi-balcony.jpg',  title: 'Sacred Tulsi Vrindavan & Jhoola',    dim: "5'0\" Wide NW L-Balcony",      desc: 'Honey-teak wooden plank terrace featuring a carved teak Jhoola swing on brass chains beside a sandstone Tulsi Vrindavan pedestal with lit morning diya, marigolds, and jasmine.' }
+  ];
+  let gIdx = 0;
+  const gModal = document.getElementById('galleryModal');
+  const gImg = document.getElementById('gMainImg');
+  const gTitle = document.getElementById('gTitle');
+  const gDim = document.getElementById('gDim');
+  const gDesc = document.getElementById('gDesc');
+  const gThumbs = document.getElementById('gThumbs');
+  const gCounter = document.getElementById('gCounter');
+
+  RENDERS.forEach((r, i) => {
+    const b = document.createElement('button');
+    b.className = 'g-thumb';
+    b.innerHTML = `<img src="${r.src}" alt="${r.title}" loading="lazy" /><span>${r.title}</span>`;
+    b.addEventListener('click', () => showSlide(i));
+    gThumbs.appendChild(b);
+  });
+
+  function showSlide(i) {
+    gIdx = (i + RENDERS.length) % RENDERS.length;
+    const r = RENDERS[gIdx];
+    gImg.src = r.src;
+    gImg.alt = r.title;
+    gTitle.textContent = r.title;
+    gDim.textContent = r.dim;
+    gDesc.textContent = r.desc;
+    gCounter.textContent = `${gIdx + 1} / ${RENDERS.length}`;
+    [...gThumbs.children].forEach((el, idx) => el.classList.toggle('active', idx === gIdx));
+  }
+  function openGallery(idx = 0) {
+    showSlide(idx);
+    gModal.classList.add('open');
+  }
+  function closeGallery() { gModal.classList.remove('open'); }
+
+  document.getElementById('btnRenders').addEventListener('click', () => openGallery(0));
+  document.getElementById('gClose').addEventListener('click', closeGallery);
+  document.getElementById('gPrev').addEventListener('click', () => showSlide(gIdx - 1));
+  document.getElementById('gNext').addEventListener('click', () => showSlide(gIdx + 1));
+  gModal.addEventListener('click', e => { if (e.target === gModal) closeGallery(); });
+  window.addEventListener('keydown', e => {
+    if (!gModal.classList.contains('open')) return;
+    if (e.key === 'Escape') closeGallery();
+    else if (e.key === 'ArrowRight') showSlide(gIdx + 1);
+    else if (e.key === 'ArrowLeft') showSlide(gIdx - 1);
+  });
+
+  requestAnimationFrame(render);
+    const dt = Math.min(0.05, (now - prevTime) * 0.001);
+    prevTime = now;
+    const t = now * 0.001;
+
+    resize();
+
+    let moving = false;
+    // Smooth preset fly-through
+    if (cam.lerping) {
+      const k = detectedSlowGPU ? 0.68 : (1 - Math.exp(-6.5 * dt));
+      let rem = 0;
+      for (let i = 0; i < 3; i++) {
+        cam.pos[i] += (cam.goalPos[i] - cam.pos[i]) * k;
+        cam.tgt[i] += (cam.goalTgt[i] - cam.tgt[i]) * k;
+        rem += Math.abs(cam.goalPos[i] - cam.pos[i]) + Math.abs(cam.goalTgt[i] - cam.tgt[i]);
+      }
+      moving = true;
+      if (rem < 0.12) {
+        cam.pos = [...cam.goalPos]; cam.tgt = [...cam.goalTgt];
+        cam.lerping = false;
+        if (walkMode) syncWalkAnglesFromCam();
+      }
+    }
+
+    // WASD First-Person Walking
+    if (walkMode && !cam.lerping) {
+      const spd = 9.5 * dt;
+      const fx = Math.sin(cam.yaw), fz = Math.cos(cam.yaw);
+      const rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
+      let mx = 0, my = 0, mz = 0;
+      if (keys['KeyW'] || keys['ArrowUp'])    { mx += fx*spd; mz += fz*spd; }
+      if (keys['KeyS'] || keys['ArrowDown'])  { mx -= fx*spd; mz -= fz*spd; }
+      if (keys['KeyA'] || keys['ArrowLeft'])  { mx += rx*spd; mz += rz*spd; }
+      if (keys['KeyD'] || keys['ArrowRight']) { mx -= rx*spd; mz -= rz*spd; }
+      if (keys['KeyE']) my += spd * 0.6;
+      if (keys['KeyQ']) my -= spd * 0.6;
+      if (mx || my || mz) {
+        moving = true;
+        cam.pos[0] = Math.max(1.2, Math.min(34.0, cam.pos[0] + mx));
+        cam.pos[1] = Math.max(2.2, Math.min(8.6,  cam.pos[1] + my));
+        cam.pos[2] = Math.max(1.0, Math.min(44.5, cam.pos[2] + mz));
+        cam.tgt = [
+          cam.pos[0] + Math.sin(cam.yaw) * Math.cos(cam.pitch) * 6,
+          cam.pos[1] + Math.sin(cam.pitch) * 6,
+          cam.pos[2] + Math.cos(cam.yaw) * Math.cos(cam.pitch) * 6
+        ];
+      }
+    }
+
+    // Idle pacing: silky 30-60fps on GPU; calm on-demand on software WebGL so UI & capture never stall
+    const slowGPU = detectedSlowGPU || lastFrameMs > 45;
+    const idleInterval = slowGPU ? 1400 : 38;
+    const activeInterval = slowGPU ? 110 : 0;
+    const elapsed = now - lastDrawTime;
+    if (!sceneDirty && !shadowDirty && !moving) {
+      if (slowGPU) return; // Zero main-thread saturation when idle on software renderer!
+      if (elapsed < idleInterval) return;
+    } else if (moving && elapsed < activeInterval) {
+      return;
+    }
+
+    const drawStart = performance.now();
+    lastDrawTime = now;
+    sceneDirty = false;
+
+    // Gentle ceiling fan rotation in Full Interior mode
+    if (!cutawayMode) {
+      for (const f of animFans) {
+        for (const b of f.blades) {
+          const ang = t * 1.65 + b.idx * Math.PI * 0.5;
+          let m = M4.translate(f.cx + Math.cos(ang)*1.05, f.y, f.cz - Math.sin(ang)*1.05);
+          m = M4.mul(m, M4.rotY(ang));
+          b.item.model = M4.mul(m, M4.scale(1.9, 0.05, 0.34));
+        }
+      }
+    }
+
+    const mood = MOODS[currentMoodKey];
+    const sd = mood.sunDir;
+    const sdl = Math.hypot(sd[0], sd[1], sd[2]);
+    const sunDir = [sd[0]/sdl, sd[1]/sdl, sd[2]/sdl];
+
+    // 1. CACHED SHADOW MAP PASS (ONLY runs when Mood or Cutaway changes!)
+    if (shadowDirty) {
+      shadowDirty = false;
+      const lightEye = [17.5 + sunDir[0]*52, 4.0 + sunDir[1]*52, 23.0 + sunDir[2]*52];
+      const lightView = M4.lookAt(lightEye, [17.5, 2.0, 23.0], [0, 1, 0]);
+      const lightProj = M4.ortho(-34, 34, -34, 34, 8, 120);
+      cachedLightVP = M4.mul(lightProj, lightView);
+
+      gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFBO);
+      gl.viewport(0, 0, SHADOW_RES, SHADOW_RES);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthMask(true);
+      gl.disable(gl.CULL_FACE);
+      gl.enable(gl.POLYGON_OFFSET_FILL);
+      gl.polygonOffset(2.2, 2.6);
+      gl.useProgram(shadowProg);
+      gl.uniformMatrix4fv(shLoc.uLightVP, false, cachedLightVP);
+      for (let i = 0; i < opaqueItems.length; i++) {
+        const it = opaqueItems[i];
+        if (!it.castShadow || !isVisible(it)) continue;
+        gl.uniformMatrix4fv(shLoc.uModel, false, it.model);
+        gl.bindVertexArray(it.mesh.vao);
+        gl.drawElements(gl.TRIANGLES, it.mesh.count, gl.UNSIGNED_INT, 0);
+      }
+      gl.disable(gl.POLYGON_OFFSET_FILL);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    }
+
+    // 2. MAIN VIEWPORT & SKY BACKDROP
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(mood.skyHor[0], mood.skyHor[1], mood.skyHor[2], 1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+    gl.disable(gl.DEPTH_TEST);
+    gl.disable(gl.CULL_FACE);
+    gl.useProgram(skyProg);
+    gl.uniform3fv(skyLoc.uSkyTop, mood.skyTop);
+    gl.uniform3fv(skyLoc.uSkyHorizon, mood.skyHor);
+    gl.uniform3fv(skyLoc.uSkyBottom, mood.skyBot);
+    gl.bindVertexArray(emptyVAO);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // Prepare Camera Matrices
+    const aspect = canvas.width / Math.max(1, canvas.height);
+    const fov = walkMode ? (58 * Math.PI / 180) : (42 * Math.PI / 180);
+    const proj = M4.perspective(fov, aspect, 0.35, 220.0);
+    const view = M4.lookAt(cam.pos, cam.tgt, [0, 1, 0]);
+    const viewProj = M4.mul(proj, view);
+
+    // Update dynamic interior point lights
+    const flicker = slowGPU ? 1.0 : (0.94 + 0.06 * Math.sin(t * 7.3) * Math.cos(t * 11.7));
+    for (let i = 0; i < BASE_LIGHTS.length; i++) {
+      const L = BASE_LIGHTS[i];
+      const boost = L.grp === 'mandir' ? (mood.mandirBoost * flicker) : mood.indoorBoost;
+      lightPosArr[i*3]   = L.pos[0]; lightPosArr[i*3+1] = L.pos[1]; lightPosArr[i*3+2] = L.pos[2];
+      lightColArr[i*3]   = L.col[0] * L.base * boost;
+      lightColArr[i*3+1] = L.col[1] * L.base * boost;
+      lightColArr[i*3+2] = L.col[2] * L.base * boost;
+      lightRadArr[i]     = L.rad;
+    }
+
+    // 3. OPAQUE PBR PASS
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+    gl.useProgram(pbrProg);
+    gl.uniformMatrix4fv(pbrLoc.uViewProj, false, viewProj);
+    gl.uniformMatrix4fv(pbrLoc.uLightVP, false, cachedLightVP);
+    gl.uniform3fv(pbrLoc.uCamPos, cam.pos);
+    gl.uniform3fv(pbrLoc.uSunDir, sunDir);
+    gl.uniform3fv(pbrLoc.uSunColor, mood.sunCol);
+    gl.uniform3fv(pbrLoc.uAmbSky, mood.ambSky);
+    gl.uniform3fv(pbrLoc.uAmbGround, mood.ambGnd);
+    gl.uniform1f(pbrLoc.uExposure, mood.exposure);
+    gl.uniform1i(pbrLoc.uNumLights, BASE_LIGHTS.length);
+    gl.uniform3fv(pbrLoc.uLightPos, lightPosArr);
+    gl.uniform3fv(pbrLoc.uLightCol, lightColArr);
+    gl.uniform1fv(pbrLoc.uLightRad, lightRadArr);
+
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, shadowTex);
+    gl.uniform1i(pbrLoc.uShadowMap, 1);
+    gl.uniform1i(pbrLoc.uTex, 0);
+
+    let lastTex = null;
+    const drawItem = (it, isGlass, isDecal) => {
+      const m = it.mat;
+      gl.uniformMatrix4fv(pbrLoc.uModel, false, it.model);
+      gl.uniform2fv(pbrLoc.uUVScale, it.uvScale);
+      gl.uniform3fv(pbrLoc.uColor, m.col);
+      gl.uniform1f(pbrLoc.uRoughness, m.rough);
+      gl.uniform1f(pbrLoc.uMetallic, m.metal);
+      const em = m.emissive ? [m.emissive[0]*mood.emissiveMul*flicker, m.emissive[1]*mood.emissiveMul*flicker, m.emissive[2]*mood.emissiveMul*flicker] : [0,0,0];
+      gl.uniform3fv(pbrLoc.uEmissive, em);
+      gl.uniform1f(pbrLoc.uAlpha, it.alphaOverride !== undefined ? it.alphaOverride : (m.alpha !== undefined ? m.alpha : 1.0));
+      gl.uniform1i(pbrLoc.uIsGlass, isGlass ? 1 : 0);
+      gl.uniform1i(pbrLoc.uIsDecal, isDecal ? 1 : 0);
+      if (m.tex) {
+        gl.uniform1i(pbrLoc.uUseTex, 1);
+        gl.uniform1f(pbrLoc.uBumpStrength, slowGPU ? 0.0 : (m.bump || 0));
+        if (lastTex !== m.tex) {
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, m.tex);
+          lastTex = m.tex;
+        }
+      } else {
+        gl.uniform1i(pbrLoc.uUseTex, 0);
+        gl.uniform1f(pbrLoc.uBumpStrength, 0);
+      }
+      gl.bindVertexArray(it.mesh.vao);
+      gl.drawElements(gl.TRIANGLES, it.mesh.count, gl.UNSIGNED_INT, 0);
+    };
+
+    for (let i = 0; i < opaqueItems.length; i++) {
+      if (isVisible(opaqueItems[i])) drawItem(opaqueItems[i], false, false);
+    }
+
+    // 4. CONTACT AMBIENT OCCLUSION DECALS
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
+    for (let i = 0; i < decalItems.length; i++) {
+      if (isVisible(decalItems[i])) drawItem(decalItems[i], false, true);
+    }
+
+    // 5. TRANSPARENT GLASS, CURTAINS & WATER
+    for (let i = 0; i < glassItems.length; i++) {
+      const it = glassItems[i];
+      if (isVisible(it)) drawItem(it, !!it.mat.glass, false);
+    }
+
+    // 6. VOLUMETRIC ADDITIVE DIYA & TEMPLE HALO GLOWS
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    gl.useProgram(glowProg);
+    gl.uniformMatrix4fv(glwLoc.uView, false, view);
+    gl.uniformMatrix4fv(glwLoc.uProj, false, proj);
+    gl.bindVertexArray(glowVAO);
+    for (const g of glowLights) {
+      if (!isVisible(g)) continue;
+      const fl = 1.0 + Math.sin(t * 8.5 + g.phase) * 0.08 * g.flicker;
+      gl.uniform3fv(glwLoc.uCenter, g.pos);
+      gl.uniform1f(glwLoc.uSize, g.size * fl);
+      gl.uniform3fv(glwLoc.uGlowColor, g.color);
+      gl.uniform1f(glwLoc.uGlowAlpha, mood.glowAlpha * (0.85 + 0.15 * fl));
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    }
+
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+
+    // 7. UPDATE 3D -> 2D ROOM DIMENSION PINS
+    if (showLabels) {
+      const vw = window.innerWidth, vh = window.innerHeight;
+      for (const p of pinEls) {
+        if (!cutawayMode || walkMode) {
+          p.el.style.opacity = '0';
+          p.el.style.pointerEvents = 'none';
+          continue;
+        }
+        const pr = M4.project(p.pos, viewProj, vw, vh);
+        if (!pr || pr[0] < 40 || pr[0] > vw - 40 || pr[1] < 60 || pr[1] > vh - 70) {
+          p.el.style.opacity = '0';
+          p.el.style.pointerEvents = 'none';
+        } else {
+          p.el.style.opacity = '1';
+          p.el.style.pointerEvents = 'auto';
+          p.el.style.left = pr[0].toFixed(1) + 'px';
+          p.el.style.top  = pr[1].toFixed(1) + 'px';
+        }
+      }
+    }
+
+    lastFrameMs = performance.now() - drawStart;
+    if (lastFrameMs > 45 && !detectedSlowGPU) {
+      detectedSlowGPU = true;
+      adaptiveScale = 0.65;
+    }
+  }
+
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>
